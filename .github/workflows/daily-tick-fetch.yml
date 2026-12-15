@@ -47,6 +47,8 @@ jobs:
           fi
 
       - name: Package & upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           DIR="out/ticks/$DATE"
           if [ ! -d "$DIR" ]; then
