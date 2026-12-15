@@ -8,6 +8,9 @@ on:
       date:
         description: 'YYYY-MM-DD (北京时间, 留空=今天)'
         required: false
+      limit:
+        description: '限制股票数 (测试用, 留空=全市场)'
+        required: false
 
 permissions:
   contents: write
@@ -33,10 +36,15 @@ jobs:
       - name: Fetch ticks
         env:
           FETCH_DATE: ${{ inputs.date }}
+          FETCH_LIMIT: ${{ inputs.limit }}
         run: |
           DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
           echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
-          python fetch_ticks.py --date "$DATE" --out out
+          if [ -n "$FETCH_LIMIT" ]; then
+            python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT"
+          else
+            python fetch_ticks.py --date "$DATE" --out out
+          fi
 
       - name: Package & upload to release
         run: |
