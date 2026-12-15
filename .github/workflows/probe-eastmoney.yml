@@ -38,4 +38,29 @@ jobs:
             "http://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0" \
             | head -c 150; echo; echo
 
+          echo "== 5) details/get 跟随重定向 (看落点) =="
+          curl -sS -L -m 20 -A "$UA" -e "http://30.push2.eastmoney.com/" -D /tmp/h1.txt \
+            "http://30.push2.eastmoney.com/api/qt/stock/details/get?$Q" \
+            -o /tmp/dg2.json -w "http=%{http_code} eff=%{url_effective} bytes=%{size_download}\n"
+          grep -i "^location" /tmp/h1.txt | head -3
+          head -c 150 /tmp/dg2.json; echo; echo
+
+          echo "== 6) HTTPS 直连 details/get =="
+          curl -sS -m 15 -A "$UA" -e "https://30.push2.eastmoney.com/" \
+            "https://30.push2.eastmoney.com/api/qt/stock/details/get?$Q" \
+            -o /tmp/dg3.json -w "http=%{http_code} bytes=%{size_download}\n"
+          head -c 150 /tmp/dg3.json; echo; echo
+
+          echo "== 7) HTTPS 直连 details/sse (10s) =="
+          curl -sS -N -m 10 -A "$UA" -H "Accept: text/event-stream" -H "Accept-Encoding: identity" \
+            -e "https://30.push2.eastmoney.com/" \
+            "https://30.push2.eastmoney.com/api/qt/stock/details/sse?$Q" \
+            -o /tmp/sse2.txt -w "http=%{http_code} bytes=%{size_download}\n" || echo "sse ended"
+          head -c 200 /tmp/sse2.txt; echo; echo
+
+          echo "== 8) 腾讯分笔 跟随重定向 =="
+          curl -sS -L -m 15 -A "$UA" \
+            "http://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0" \
+            -w "\neff=%{url_effective} bytes=%{size_download}\n" | head -c 300; echo; echo
+
           echo "== PROBE DONE =="
