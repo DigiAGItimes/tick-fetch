@@ -3,6 +3,7 @@ name: daily-tick-fetch
 on:
   schedule:
     - cron: '33 7 * * 1-5'    # 北京时间 15:33 (周一~周五), 收盘后
+    - cron: '7 8 * * 1-5'     # 北京 16:07 备份 (GitHub 定时可能漏触发; 已有完整 Release 时自动跳过)
   workflow_dispatch:
     inputs:
       date:
@@ -35,15 +36,26 @@ jobs:
 
       - name: Fetch ticks
         env:
+          GH_TOKEN: ${{ github.token }}
           FETCH_DATE: ${{ inputs.date }}
           FETCH_LIMIT: ${{ inputs.limit }}
         run: |
           DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
           echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
-          if [ -n "$FETCH_LIMIT" ]; then
-            python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT"
-          else
-            python fetch_ticks.py --date "$DATE" --out out
+          # 备份 cron 防重复: 当日 Release 已完整 (notes 里 stocks>=3000) 则跳过全量抓取
+          if [ -z "$FETCH_LIMIT" ]; then
+            N0=$(gh release view "ticks-$DATE" --json body -q '.body' 2>/dev/null | grep -o 'stocks=[0-9]*' | head -1 | cut -d= -f2 || true)
+            if [ -n "$N0" ] && [ "$N0" -ge 3000 ]; then
+              echo "release ticks-$DATE 已完整 (stocks=$N0), 跳过抓取"
+              echo "SKIP_FETCH=1" | tee -a "$GITHUB_ENV"
+            fi
+          fi
+          if [ "$SKIP_FETCH" != "1" ]; then
+            if [ -n "$FETCH_LIMIT" ]; then
+              python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT"
+            else
+              python fetch_ticks.py --date "$DATE" --out out
+            fi
           fi
 
       - name: Package & upload to release
