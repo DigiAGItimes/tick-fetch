@@ -1,0 +1,59 @@
+name: daily-tick-fetch
+
+on:
+  schedule:
+    - cron: '33 7 * * 1-5'    # 北京时间 15:33 (周一~周五), 收盘后
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'YYYY-MM-DD (北京时间, 留空=今天)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tick-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install -q requests pyarrow
+
+      - name: Fetch ticks
+        env:
+          FETCH_DATE: ${{ inputs.date }}
+        run: |
+          DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+          echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
+          python fetch_ticks.py --date "$DATE" --out out
+
+      - name: Package & upload to release
+        run: |
+          DIR="out/ticks/$DATE"
+          if [ ! -d "$DIR" ]; then
+            echo "no data dir, skip upload"
+            exit 0
+          fi
+          N=$(ls "$DIR" | grep -c '\.parquet$' || true)
+          echo "parquet files: $N"
+          tar -czf "ticks-$DATE.tar.gz" -C out/ticks "$DATE"
+          ls -lh "ticks-$DATE.tar.gz"
+          if gh release view "ticks-$DATE" >/dev/null 2>&1; then
+            gh release upload "ticks-$DATE" "ticks-$DATE.tar.gz" --clobber
+          else
+            gh release create "ticks-$DATE" "ticks-$DATE.tar.gz" \
+              --title "逐笔数据 $DATE" \
+              --notes "stocks=$N, 自动抓取 (东财 SSE/HTTP), schema: ts/price/vol/cnt/dir"
+          fi
+          echo "uploaded: https://github.com/$GITHUB_REPOSITORY/releases/tag/ticks-$DATE"

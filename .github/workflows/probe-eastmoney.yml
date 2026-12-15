@@ -1,0 +1,41 @@
+name: probe-eastmoney
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe eastmoney / tencent endpoints from runner
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          Q="fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55&mpi=2000&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&pos=-0&secid=1.600519&wbp2u=|0|0|0|web"
+
+          echo "== 1) details/get (HTTP) =="
+          curl -sS -m 15 -A "$UA" -e "http://30.push2.eastmoney.com/" \
+            "http://30.push2.eastmoney.com/api/qt/stock/details/get?$Q" \
+            -o /tmp/dg.json -w "http=%{http_code} bytes=%{size_download} time=%{time_total}s\n" \
+            || echo "details/get FAILED"
+          head -c 150 /tmp/dg.json 2>/dev/null; echo; echo
+
+          echo "== 2) details/sse (首包, 20s 超时属预期) =="
+          curl -sS -N -m 18 -A "$UA" -H "Accept: text/event-stream" \
+            -H "Accept-Encoding: identity" -e "http://30.push2.eastmoney.com/" \
+            "http://30.push2.eastmoney.com/api/qt/stock/details/sse?$Q" \
+            -o /tmp/sse.txt -w "http=%{http_code} bytes=%{size_download}\n" \
+            || echo "sse ended (timeout 属预期, 关注 bytes>0)"
+          head -c 200 /tmp/sse.txt 2>/dev/null; echo; echo
+
+          echo "== 3) clist 列表接口 =="
+          curl -sS -m 15 -A "$UA" \
+            "http://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=5&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f12&fs=m:1+t:2&fields=f12,f14" \
+            | head -c 200; echo; echo
+
+          echo "== 4) 腾讯分笔 =="
+          curl -sS -m 15 -A "$UA" \
+            "http://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0" \
+            | head -c 150; echo; echo
+
+          echo "== PROBE DONE =="
