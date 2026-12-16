@@ -248,8 +248,11 @@ def main():
     ap.add_argument("--list", default="stock_list.json")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=WORKERS)
+    ap.add_argument("--max-minutes", type=int, default=150,
+                    help="全局时间上限: 到点停止抓取, 已拉部分照常上传 (防节点故障空转数小时)")
     args = ap.parse_args()
     datetime.strptime(args.date, "%Y-%m-%d")  # 校验
+    t_start = time.time()
 
     with open(args.list, encoding="utf-8") as f:
         d = json.load(f)
@@ -265,6 +268,7 @@ def main():
 
     grand = {"ok": 0, "rows": 0, "empty": 0}
     aborted = False
+    deadline_reached = False
     for rnd in range(1, MAX_ROUNDS + 1):
         todo = [c for c in codes_all
                 if not os.path.exists(os.path.join(out_dir, c + ".parquet"))]
@@ -278,6 +282,12 @@ def main():
             futs = {ex.submit(fetch_one, c, out_dir, args.date): c for c in todo}
             done = 0
             for fut in as_completed(futs):
+                if time.time() - t_start > args.max_minutes * 60:
+                    deadline_reached = True
+                    _abort.set()
+                    print(f"[CLOUD-FETCH] 达到 {args.max_minutes} 分钟上限 → 停止, "
+                          f"已拉部分照常上传", flush=True)
+                    break
                 code = futs[fut]
                 done += 1
                 try:
@@ -305,6 +315,8 @@ def main():
                 if done % 500 == 0:
                     print(f"[CLOUD-FETCH] progress {done}/{len(todo)} "
                           f"ok={grand['ok']} rows={grand['rows']:,}", flush=True)
+        if deadline_reached:
+            break
         if not netfail and not aborted:
             break
         if rnd < MAX_ROUNDS:
@@ -315,7 +327,15 @@ def main():
     total_files = len([f for f in os.listdir(out_dir) if f.endswith(".parquet")])
     print(f"[CLOUD-FETCH] SUMMARY date={args.date} ok={grand['ok']} rows={grand['rows']:,} "
           f"empty={grand['empty']} netfail_last_round={len(netfail)} aborted={aborted} "
-          f"files={total_files}", flush=True)
+          f"deadline={deadline_reached} files={total_files}", flush=True)
+    # 摘要文件: workflow 据此在 Release 标题/备注标注 PARTIAL (成功率过低时)
+    with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as f:
+        json.dump({"date": args.date, "ok": grand["ok"], "rows": grand["rows"],
+                   "empty": grand["empty"], "netfail": len(netfail),
+                   "aborted": aborted, "deadline": deadline_reached,
+                   "files": total_files,
+                   "elapsed_min": round((time.time() - t_start) / 60, 1)}, f,
+                  ensure_ascii=False)
     if grand["ok"] == 0:
         print("[CLOUD-FETCH] 无任何成功数据, 退出码 1", flush=True)
         sys.exit(1)
