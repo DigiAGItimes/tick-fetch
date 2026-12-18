@@ -2,8 +2,10 @@ name: daily-tick-fetch
 
 on:
   schedule:
-    - cron: '33 7 * * 1-5'    # 北京时间 15:33 (周一~周五), 收盘后
-    - cron: '7 8 * * 1-5'     # 北京 16:07 备份 (GitHub 定时可能漏触发; 已有完整 Release 时自动跳过)
+    - cron: '10 10 * * 1-5'   # 北京时间 18:10 (主, 收盘 70min 后东财数据全量就绪)
+    - cron: '30 10 * * 1-5'   # 北京时间 18:30 (补拉 PARTIAL Release)
+  release:
+    types: [created]           # 手动发 Release 时也自动补拉
   workflow_dispatch:
     inputs:
       date:
@@ -42,19 +44,41 @@ jobs:
         run: |
           DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
           echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
-          # 备份 cron 防重复: 当日 Release 已完整 (notes 里 stocks>=3000) 则跳过全量抓取
+
+          # ========= PARTIAL 补拉逻辑 =========
+          PARTIAL_MODE=0
           if [ -z "$FETCH_LIMIT" ]; then
-            N0=$(gh release view "ticks-$DATE" --json body -q '.body' 2>/dev/null | grep -o 'stocks=[0-9]*' | head -1 | cut -d= -f2 || true)
-            if [ -n "$N0" ] && [ "$N0" -ge 3000 ]; then
-              echo "release ticks-$DATE 已完整 (stocks=$N0), 跳过抓取"
-              echo "SKIP_FETCH=1" | tee -a "$GITHUB_ENV"
+            if gh release view "ticks-$DATE" >/dev/null 2>&1; then
+              N0=$(gh release view "ticks-$DATE" --json body -q '.body' \
+                   | grep -o 'stocks=[0-9]*' | head -1 | cut -d= -f2 || echo 0)
+              OK0=$(gh release view "ticks-$DATE" --json body -q '.body' \
+                    | grep -o 'ok=[0-9]*' | head -1 | cut -d= -f2 || echo 0)
+              echo "[check] existing release: stocks=$N0 ok=$OK0"
+              if [ -n "$OK0" ] && [ "$OK0" -ge 2500 ]; then
+                echo "[skip] release ticks-$DATE 已完整 (ok=$OK0), 跳过抓取"
+                echo "SKIP_FETCH=1" | tee -a "$GITHUB_ENV"
+              else
+                echo "[partial] release ticks-$DATE 是 PARTIAL, 进入补拉模式"
+                PARTIAL_MODE=1
+              fi
             fi
           fi
+
           if [ "$SKIP_FETCH" != "1" ]; then
+            # PARTIAL 模式: 先下载已有 tar.gz 解压, fetch_ticks 自动跳过已落盘的
+            if [ "$PARTIAL_MODE" -eq 1 ]; then
+              mkdir -p out/ticks/$DATE
+              gh release download "ticks-$DATE" -p "ticks-$DATE.tar.gz" -D out
+              tar -xzf "out/ticks-$DATE.tar.gz" -C out/ticks
+              N_EXIST=$(ls out/ticks/$DATE/*.parquet 2>/dev/null | wc -l || echo 0)
+              echo "[partial] 补拉模式启动: 已有 $N_EXIST 个 parquet, 只拉剩余"
+            fi
+
             if [ -n "$FETCH_LIMIT" ]; then
-              python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT"
+              python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT" \
+                                    --max-minutes 240
             else
-              python fetch_ticks.py --date "$DATE" --out out
+              python fetch_ticks.py --date "$DATE" --out out --max-minutes 240
             fi
           fi
 
@@ -76,7 +100,7 @@ jobs:
           if gh release view "ticks-$DATE" >/dev/null 2>&1; then
             gh release upload "ticks-$DATE" "ticks-$DATE.tar.gz" --clobber
           else
-            gh release create "ticks-$DATE" "ticks-$DATE.tar.gz" --title "${PART}逐笔数据 $DATE" --notes "stocks=$N"
+            gh release create "ticks-$DATE" "ticks-$DATE.tar.gz" --title "${PART}逐笔数据 $DATE" --notes "stocks=$N ok=$OKN"
           fi
           gh release edit "ticks-$DATE" --title "${PART}逐笔数据 $DATE" \
             --notes "stocks=$N ok=$OKN, 自动抓取 (东财 SSE/HTTP), schema: ts/price/vol/cnt/dir"
