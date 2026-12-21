@@ -6,40 +6,40 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install
         run: pip install -q mootdx
-      - name: TCP test
+      - name: 20 stocks loop test
         run: |
-          python -c "
-          import socket, time
-          servers = [('119.147.212.81',7709), ('112.74.214.43',7709), ('221.231.141.60',7709)]
-          for ip, port in servers:
-            t0 = time.time()
-            try:
-              s = socket.create_connection((ip, port), timeout=5)
-              s.close()
-              print(f'TCP {ip}:{port} OK  {time.time()-t0:.2f}s')
-            except Exception as e:
-              print(f'TCP {ip}:{port} FAIL  {time.time()-t0:.2f}s  {type(e).__name__}: {e}')
-          "
-      - name: mootdx test
-        run: |
-          timeout 30 python -c "
+          timeout 120 python -c "
           from mootdx.quotes import Quotes
           import time
           t0 = time.time()
-          try:
-            c = Quotes.factory(market='std', ip='119.147.212.81', port=7709)
-            print(f'connect OK {time.time()-t0:.2f}s')
-            t1 = time.time()
-            df = c.transactions(symbol='600519', date='20261218', start=0, offset=5)
-            print(f'fetch OK {time.time()-t1:.2f}s rows={len(df)}')
-            print(df)
-          except Exception as e:
-            print(f'FAIL {time.time()-t0:.2f}s {type(e).__name__}: {e}')
+          print('[1] 测速选最快服务器...', flush=True)
+          c = Quotes.factory(market='std')
+          print(f'[1] 就绪 {time.time()-t0:.2f}s', flush=True)
+          codes = ['600519','000001','300750','600036','601318','000002','000858','600276','300059','002594',
+                   '601888','000333','600887','002415','600030','000063','601166','000651','600309','300760']
+          for i, code in enumerate(codes):
+              t1 = time.time()
+              all_df = []
+              for start in range(0, 5000, 2000):
+                  try:
+                      df = c.transactions(symbol=code, date='20261218', start=start, offset=2000)
+                      rows = len(df) if df is not None else 0
+                      if rows == 0: break
+                      all_df.append(df)
+                      if rows < 2000: break
+                  except Exception as e:
+                      print(f'  ERR {code} start={start}: {type(e).__name__}: {e}', flush=True)
+                      break
+              total = sum(len(x) for x in all_df)
+              dt = time.time()-t1
+              print(f'[{i+1}/20] {code:8s} rows={total:4d}  {dt:.2f}s', flush=True)
+          total_t = time.time()-t0
+          print(f'TOTAL 20 stocks in {total_t:.1f}s', flush=True)
           "
