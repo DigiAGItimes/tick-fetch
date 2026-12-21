@@ -48,7 +48,8 @@ jobs:
           FETCH_SOURCE: tdx
         run: |
           DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
-          echo "DATE=$DATE SOURCE=$FETCH_SOURCE" | tee -a "$GITHUB_ENV"
+          echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
+          echo "SOURCE=$FETCH_SOURCE" | tee -a "$GITHUB_ENV"
 
           # ========= PARTIAL 补拉逻辑 =========
           PARTIAL_MODE=0
@@ -90,10 +91,18 @@ jobs:
       - name: Package & upload to release
         env:
           GH_TOKEN: ${{ github.token }}
+          FETCH_DATE: ${{ inputs.date }}
+          FETCH_SOURCE: tdx
         run: |
+          # DATE 跨步骤不可靠 (GITHUB_ENV 有时不生效), 这里自行推导兜底
+          if [ -z "$DATE" ]; then
+            DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+            echo "DATE recomputed: $DATE"
+          fi
           DIR="out/ticks/$DATE"
           if [ ! -d "$DIR" ]; then
-            echo "no data dir, skip upload"
+            echo "no data dir $DIR, skip upload"
+            ls -la out/ticks/ 2>/dev/null || true
             exit 0
           fi
           N=$(ls "$DIR" | grep -c '\.parquet$' || true)
