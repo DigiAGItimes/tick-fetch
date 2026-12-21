@@ -12,34 +12,31 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install
-        run: pip install -q mootdx
-      - name: 20 stocks loop test
+        run: pip install -q mootdx pyarrow
+      - name: mootdx raw vs fetch_ticks
         run: |
-          timeout 120 python -c "
+          timeout 60 python -c "
+          import traceback, sys
           from mootdx.quotes import Quotes
-          import time
-          t0 = time.time()
-          print('[1] 测速选最快服务器...', flush=True)
+
+          # === 1) 直接 mootdx 单只 ===
+          print('=== 1) raw mootdx ===', flush=True)
+          t0 = __import__('time').time()
           c = Quotes.factory(market='std')
-          print(f'[1] 就绪 {time.time()-t0:.2f}s', flush=True)
-          codes = ['600519','000001','300750','600036','601318','000002','000858','600276','300059','002594',
-                   '601888','000333','600887','002415','600030','000063','601166','000651','600309','300760']
-          for i, code in enumerate(codes):
-              t1 = time.time()
-              all_df = []
-              for start in range(0, 5000, 2000):
-                  try:
-                      df = c.transactions(symbol=code, date='20261218', start=start, offset=2000)
-                      rows = len(df) if df is not None else 0
-                      if rows == 0: break
-                      all_df.append(df)
-                      if rows < 2000: break
-                  except Exception as e:
-                      print(f'  ERR {code} start={start}: {type(e).__name__}: {e}', flush=True)
-                      break
-              total = sum(len(x) for x in all_df)
-              dt = time.time()-t1
-              print(f'[{i+1}/20] {code:8s} rows={total:4d}  {dt:.2f}s', flush=True)
-          total_t = time.time()-t0
-          print(f'TOTAL 20 stocks in {total_t:.1f}s', flush=True)
+          print(f'connect {__import__(\"time\").time()-t0:.1f}s', flush=True)
+          df = c.transactions(symbol='000001', date='20261218', start=0, offset=2000)
+          print(f'000001 raw rows={len(df)}', flush=True)
+
+          # === 2) import fetch_ticks, 直接调 fetch_via_tdx ===
+          print('=== 2) fetch_ticks.fetch_via_tdx ===', flush=True)
+          try:
+              sys.path.insert(0, '.')
+              # patch _tdx_client 让它用已经创建的 c
+              import fetch_ticks as ft
+              ft._tdx_client[0] = c
+              fills = ft.fetch_via_tdx('000001', '2026-12-18')
+              print(f'fetch_via_tdx 000001 fills={len(fills)}', flush=True)
+          except Exception as e:
+              traceback.print_exc()
+              print(f'fetch_via_tdx FAIL: {e}', flush=True)
           "

@@ -1,0 +1,122 @@
+﻿test	Set up job	﻿2026-12-21T03:02:46.3868056Z Current runner version: '2.338.2'
+test	Set up job	2026-12-21T03:02:46.3897084Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-21T03:02:46.3897990Z Hosted Compute Agent
+test	Set up job	2026-12-21T03:02:46.3898870Z Version: 20261207.648
+test	Set up job	2026-12-21T03:02:46.3899531Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-21T03:02:46.3900265Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-21T03:02:46.3901074Z Worker ID: {baf5aba0-1616-4880-a201-de0654276a51}
+test	Set up job	2026-12-21T03:02:46.3901789Z Region: westus
+test	Set up job	2026-12-21T03:02:46.3902367Z Cloud: Azure
+test	Set up job	2026-12-21T03:02:46.3902935Z ##[endgroup]
+test	Set up job	2026-12-21T03:02:46.3904427Z ##[group]Operating System
+test	Set up job	2026-12-21T03:02:46.3905196Z Ubuntu
+test	Set up job	2026-12-21T03:02:46.3905728Z 26.04.1
+test	Set up job	2026-12-21T03:02:46.3906229Z LTS
+test	Set up job	2026-12-21T03:02:46.3906816Z ##[endgroup]
+test	Set up job	2026-12-21T03:02:46.3907408Z ##[group]Runner Image
+test	Set up job	2026-12-21T03:02:46.3908133Z Image: ubuntu-26.04
+test	Set up job	2026-12-21T03:02:46.3908862Z Version: 20261214.36.1
+test	Set up job	2026-12-21T03:02:46.3909891Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-21T03:02:46.3911677Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-21T03:02:46.3912738Z ##[endgroup]
+test	Set up job	2026-12-21T03:02:46.3913917Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-21T03:02:46.3915929Z Contents: read
+test	Set up job	2026-12-21T03:02:46.3916570Z Metadata: read
+test	Set up job	2026-12-21T03:02:46.3917167Z Packages: read
+test	Set up job	2026-12-21T03:02:46.3917804Z ##[endgroup]
+test	Set up job	2026-12-21T03:02:46.3920274Z Secret source: Actions
+test	Set up job	2026-12-21T03:02:46.3921349Z Cache mode: write
+test	Set up job	2026-12-21T03:02:46.3922067Z Prepare workflow directory
+test	Set up job	2026-12-21T03:02:46.4282469Z Prepare all required actions
+test	Set up job	2026-12-21T03:02:46.4355247Z Getting action download info
+test	Set up job	2026-12-21T03:02:46.8818937Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+test	Set up job	2026-12-21T03:02:47.1191066Z Complete job name: test
+test	Run actions/setup-python@v5	﻿2026-12-21T03:02:47.2166191Z ##[group]Run actions/setup-python@v5
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2167173Z with:
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2167641Z   python-version: 3.11
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2168165Z   check-latest: false
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2172210Z   token: ***
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2172681Z   update-environment: true
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2173197Z   allow-prereleases: false
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2173721Z   freethreaded: false
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.2174615Z ##[endgroup]
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.3655739Z ##[group]Installed versions
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.3773519Z (node:2230) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.3776642Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.3778597Z Successfully set up CPython (3.11.18)
+test	Run actions/setup-python@v5	2026-12-21T03:02:47.3780796Z ##[endgroup]
+test	Install	﻿2026-12-21T03:02:47.4040338Z ##[group]Run pip install -q mootdx
+test	Install	2026-12-21T03:02:47.4042131Z ^[[36;1mpip install -q mootdx^[[0m
+test	Install	2026-12-21T03:02:47.4117481Z shell: /usr/bin/bash -e {0}
+test	Install	2026-12-21T03:02:47.4118722Z env:
+test	Install	2026-12-21T03:02:47.4119344Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:02:47.4120571Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	Install	2026-12-21T03:02:47.4121699Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:02:47.4123005Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:02:47.4124202Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:02:47.4125020Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	Install	2026-12-21T03:02:47.4125766Z ##[endgroup]
+test	TCP test	﻿2026-12-21T03:02:57.5296644Z ##[group]Run python -c "
+test	TCP test	2026-12-21T03:02:57.5297054Z ^[[36;1mpython -c "^[[0m
+test	TCP test	2026-12-21T03:02:57.5297331Z ^[[36;1mimport socket, time^[[0m
+test	TCP test	2026-12-21T03:02:57.5297769Z ^[[36;1mservers = [('119.147.212.81',7709), ('112.74.214.43',7709), ('221.231.141.60',7709)]^[[0m
+test	TCP test	2026-12-21T03:02:57.5298541Z ^[[36;1mfor ip, port in servers:^[[0m
+test	TCP test	2026-12-21T03:02:57.5298874Z ^[[36;1m  t0 = time.time()^[[0m
+test	TCP test	2026-12-21T03:02:57.5299171Z ^[[36;1m  try:^[[0m
+test	TCP test	2026-12-21T03:02:57.5299486Z ^[[36;1m    s = socket.create_connection((ip, port), timeout=5)^[[0m
+test	TCP test	2026-12-21T03:02:57.5300180Z ^[[36;1m    s.close()^[[0m
+test	TCP test	2026-12-21T03:02:57.5300530Z ^[[36;1m    print(f'TCP {ip}:{port} OK  {time.time()-t0:.2f}s')^[[0m
+test	TCP test	2026-12-21T03:02:57.5300919Z ^[[36;1m  except Exception as e:^[[0m
+test	TCP test	2026-12-21T03:02:57.5301352Z ^[[36;1m    print(f'TCP {ip}:{port} FAIL  {time.time()-t0:.2f}s  {type(e).__name__}: {e}')^[[0m
+test	TCP test	2026-12-21T03:02:57.5301841Z ^[[36;1m"^[[0m
+test	TCP test	2026-12-21T03:02:57.5341703Z shell: /usr/bin/bash -e {0}
+test	TCP test	2026-12-21T03:02:57.5342068Z env:
+test	TCP test	2026-12-21T03:02:57.5342461Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	TCP test	2026-12-21T03:02:57.5342953Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	TCP test	2026-12-21T03:02:57.5343425Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	TCP test	2026-12-21T03:02:57.5343852Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	TCP test	2026-12-21T03:02:57.5344285Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	TCP test	2026-12-21T03:02:57.5344719Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	TCP test	2026-12-21T03:02:57.5345100Z ##[endgroup]
+test	TCP test	2026-12-21T03:03:07.7630761Z TCP 119.147.212.81:7709 FAIL  5.01s  TimeoutError: timed out
+test	TCP test	2026-12-21T03:03:07.7631656Z TCP 112.74.214.43:7709 FAIL  0.19s  ConnectionRefusedError: [Errno 111] Connection refused
+test	TCP test	2026-12-21T03:03:07.7632307Z TCP 221.231.141.60:7709 FAIL  5.00s  TimeoutError: timed out
+test	mootdx test	﻿2026-12-21T03:03:07.7701647Z ##[group]Run timeout 30 python -c "
+test	mootdx test	2026-12-21T03:03:07.7702014Z ^[[36;1mtimeout 30 python -c "^[[0m
+test	mootdx test	2026-12-21T03:03:07.7702291Z ^[[36;1mfrom mootdx.quotes import Quotes^[[0m
+test	mootdx test	2026-12-21T03:03:07.7702570Z ^[[36;1mimport time^[[0m
+test	mootdx test	2026-12-21T03:03:07.7702783Z ^[[36;1mt0 = time.time()^[[0m
+test	mootdx test	2026-12-21T03:03:07.7702997Z ^[[36;1mtry:^[[0m
+test	mootdx test	2026-12-21T03:03:07.7703303Z ^[[36;1m  c = Quotes.factory(market='std', ip='119.147.212.81', port=7709)^[[0m
+test	mootdx test	2026-12-21T03:03:07.7703719Z ^[[36;1m  print(f'connect OK {time.time()-t0:.2f}s')^[[0m
+test	mootdx test	2026-12-21T03:03:07.7704034Z ^[[36;1m  t1 = time.time()^[[0m
+test	mootdx test	2026-12-21T03:03:07.7704381Z ^[[36;1m  df = c.transactions(symbol='600519', date='20261218', start=0, offset=5)^[[0m
+test	mootdx test	2026-12-21T03:03:07.7704855Z ^[[36;1m  print(f'fetch OK {time.time()-t1:.2f}s rows={len(df)}')^[[0m
+test	mootdx test	2026-12-21T03:03:07.7705211Z ^[[36;1m  print(df)^[[0m
+test	mootdx test	2026-12-21T03:03:07.7705433Z ^[[36;1mexcept Exception as e:^[[0m
+test	mootdx test	2026-12-21T03:03:07.7705755Z ^[[36;1m  print(f'FAIL {time.time()-t0:.2f}s {type(e).__name__}: {e}')^[[0m
+test	mootdx test	2026-12-21T03:03:07.7706124Z ^[[36;1m"^[[0m
+test	mootdx test	2026-12-21T03:03:07.7743001Z shell: /usr/bin/bash -e {0}
+test	mootdx test	2026-12-21T03:03:07.7743257Z env:
+test	mootdx test	2026-12-21T03:03:07.7743518Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	mootdx test	2026-12-21T03:03:07.7743952Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	mootdx test	2026-12-21T03:03:07.7744368Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	mootdx test	2026-12-21T03:03:07.7744746Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	mootdx test	2026-12-21T03:03:07.7745123Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	mootdx test	2026-12-21T03:03:07.7745498Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	mootdx test	2026-12-21T03:03:07.7745828Z ##[endgroup]
+test	mootdx test	2026-12-21T03:03:08.2320541Z 2026-12-21 03:03:08,220 - mootdx - WARNING - 未找到配置文件 /home/runner/.mootdx/config.json, 正在生成配置文件.
+test	mootdx test	2026-12-21T03:03:08.2321354Z 2026-12-21 03:03:08,220 - mootdx - INFO - [-] 选择最快的服务器...
+test	mootdx test	2026-12-21T03:03:24.7427101Z connect OK 16.33s
+test	mootdx test	2026-12-21T03:03:24.7427862Z fetch OK 0.19s rows=5
+test	mootdx test	2026-12-21T03:03:24.7428576Z     time    price  vol  buyorsell  volume
+test	mootdx test	2026-12-21T03:03:24.7429007Z 0  15:08  1516.44    1          5       1
+test	mootdx test	2026-12-21T03:03:24.7429317Z 1  15:12  1516.44    1          5       1
+test	mootdx test	2026-12-21T03:03:24.7430229Z 2  15:12  1516.44    1          5       1
+test	mootdx test	2026-12-21T03:03:24.7430679Z 3  15:17  1516.44    1          5       1
+test	mootdx test	2026-12-21T03:03:24.7430936Z 4  15:23  1516.44    1          5       1
+test	Post Run actions/setup-python@v5	﻿2026-12-21T03:03:24.8161290Z Post job cleanup.
+test	Post Run actions/setup-python@v5	2026-12-21T03:03:24.9406711Z (node:2285) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Run actions/setup-python@v5	2026-12-21T03:03:24.9409013Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Complete job	﻿2026-12-21T03:03:24.9542491Z Cleaning up orphan processes
+test	Complete job	2026-12-21T03:03:25.0010645Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

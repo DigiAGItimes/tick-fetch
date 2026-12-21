@@ -1,0 +1,7 @@
+﻿gh : job 156497636663 is still in progress; logs will be available when it is complete
+At line:15 char:978
++ ... tock\cloud-fetcher; gh run view --log --job=156497636663 2>&1 | Out-F ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (job 15649763666... it is complete:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
