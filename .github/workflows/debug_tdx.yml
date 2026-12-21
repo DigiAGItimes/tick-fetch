@@ -1,0 +1,43 @@
+name: debug-tdx
+on: workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: pip install -q mootdx
+      - name: TCP test
+        run: |
+          python -c "
+          import socket, time
+          servers = [('119.147.212.81',7709), ('112.74.214.43',7709), ('221.231.141.60',7709)]
+          for ip, port in servers:
+            t0 = time.time()
+            try:
+              s = socket.create_connection((ip, port), timeout=5)
+              s.close()
+              print(f'TCP {ip}:{port} OK  {time.time()-t0:.2f}s')
+            except Exception as e:
+              print(f'TCP {ip}:{port} FAIL  {time.time()-t0:.2f}s  {type(e).__name__}: {e}')
+          "
+      - name: mootdx test
+        run: |
+          timeout 30 python -c "
+          from mootdx.quotes import Quotes
+          import time
+          t0 = time.time()
+          try:
+            c = Quotes.factory(market='std', ip='119.147.212.81', port=7709)
+            print(f'连接成功 {time.time()-t0:.2f}s')
+            t1 = time.time()
+            df = c.transactions(symbol='600519', date='20261218', start=0, offset=5)
+            print(f'拉取成功 {time.time()-t1:.2f}s rows={len(df)}')
+            print(df)
+          except Exception as e:
+            print(f'FAIL {time.time()-t0:.2f}s {type(e).__name__}: {e}')
+          "
