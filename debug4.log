@@ -1,0 +1,183 @@
+﻿test	Set up job	﻿2026-12-21T03:37:24.6318856Z Current runner version: '2.338.2'
+test	Set up job	2026-12-21T03:37:24.6344697Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-21T03:37:24.6345830Z Hosted Compute Agent
+test	Set up job	2026-12-21T03:37:24.6346535Z Version: 20261207.648
+test	Set up job	2026-12-21T03:37:24.6347276Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-21T03:37:24.6348091Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-21T03:37:24.6348954Z Worker ID: {7747a4b0-6907-49aa-95d8-7d1db2632a3c}
+test	Set up job	2026-12-21T03:37:24.6349781Z Region: eastus2
+test	Set up job	2026-12-21T03:37:24.6350457Z Cloud: Azure
+test	Set up job	2026-12-21T03:37:24.6351145Z ##[endgroup]
+test	Set up job	2026-12-21T03:37:24.6352778Z ##[group]Operating System
+test	Set up job	2026-12-21T03:37:24.6353681Z Ubuntu
+test	Set up job	2026-12-21T03:37:24.6354397Z 26.04.1
+test	Set up job	2026-12-21T03:37:24.6355083Z LTS
+test	Set up job	2026-12-21T03:37:24.6355896Z ##[endgroup]
+test	Set up job	2026-12-21T03:37:24.6356534Z ##[group]Runner Image
+test	Set up job	2026-12-21T03:37:24.6357309Z Image: ubuntu-26.04
+test	Set up job	2026-12-21T03:37:24.6357974Z Version: 20261214.36.1
+test	Set up job	2026-12-21T03:37:24.6359320Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-21T03:37:24.6361381Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-21T03:37:24.6362666Z ##[endgroup]
+test	Set up job	2026-12-21T03:37:24.6364118Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-21T03:37:24.6366547Z Contents: read
+test	Set up job	2026-12-21T03:37:24.6367253Z Metadata: read
+test	Set up job	2026-12-21T03:37:24.6367970Z Packages: read
+test	Set up job	2026-12-21T03:37:24.6368647Z ##[endgroup]
+test	Set up job	2026-12-21T03:37:24.6370641Z Secret source: Actions
+test	Set up job	2026-12-21T03:37:24.6371934Z Cache mode: write
+test	Set up job	2026-12-21T03:37:24.6373052Z Prepare workflow directory
+test	Set up job	2026-12-21T03:37:24.6736898Z Prepare all required actions
+test	Set up job	2026-12-21T03:37:24.6816462Z Getting action download info
+test	Set up job	2026-12-21T03:37:24.9286818Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-21T03:37:25.0418573Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+test	Set up job	2026-12-21T03:37:25.2333529Z Complete job name: test
+test	Run actions/checkout@v4	﻿2026-12-21T03:37:25.3011845Z ##[group]Run actions/checkout@v4
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3012544Z with:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3012918Z   repository: DigiAGItimes/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3016063Z   token: ***
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3016422Z   ssh-strict: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3016783Z   ssh-user: git
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3017139Z   persist-credentials: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3017520Z   clean: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3017883Z   sparse-checkout-cone-mode: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3018296Z   fetch-depth: 1
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3018640Z   fetch-tags: false
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3018991Z   show-progress: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3019343Z   lfs: false
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3019668Z   submodules: false
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3020019Z   set-safe-directory: true
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3020417Z   allow-unsafe-pr-checkout: false
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3021003Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3879500Z Syncing repository: DigiAGItimes/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3881807Z ##[group]Getting Git version info
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3882801Z Working directory is '/home/runner/work/tick-fetch/tick-fetch'
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3884240Z [command]/usr/bin/git version
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3896625Z git version 2.56.1
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3917719Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3929247Z Temporarily overriding HOME='/home/runner/work/_temp/106574c7-ec74-4481-947c-6ae6571282d8' before making global git config changes
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3930945Z Adding repository directory to the temporary git global config as a safe directory
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3933878Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tick-fetch/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.3997742Z Deleting the contents of '/home/runner/work/tick-fetch/tick-fetch'
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4004101Z ##[group]Initializing the repository
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4006444Z [command]/usr/bin/git init /home/runner/work/tick-fetch/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4107155Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4108524Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4109845Z hint: to use in all of your new repositories, which will suppress this warning,
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4110765Z hint: call:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4111703Z hint:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4112629Z hint: 	git config --global init.defaultBranch <name>
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4113659Z hint:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4114831Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4116712Z hint: 'development'. The just-created branch can be renamed via this command:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4118066Z hint:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4119053Z hint: 	git branch -m <name>
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4120003Z hint:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4120972Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4136925Z Initialized empty Git repository in /home/runner/work/tick-fetch/tick-fetch/.git/
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4171037Z [command]/usr/bin/git remote add origin https://github.com/DigiAGItimes/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4228667Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4229343Z ##[group]Disabling automatic garbage collection
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4232231Z [command]/usr/bin/git config --local gc.auto 0
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4266950Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4267723Z ##[group]Setting up auth
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4273485Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4309415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4707395Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4736506Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4967986Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Run actions/checkout@v4	2026-12-21T03:37:25.4996637Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Run actions/checkout@v4	2026-12-21T03:37:25.5229430Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	Run actions/checkout@v4	2026-12-21T03:37:25.5264914Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.5265751Z ##[group]Fetching the repository
+test	Run actions/checkout@v4	2026-12-21T03:37:25.5272560Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +edd24ea1a708f00eb995db55b96f518f30365b44:refs/remotes/origin/main
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7089345Z From https://github.com/DigiAGItimes/tick-fetch
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7090648Z  * [new ref]         edd24ea1a708f00eb995db55b96f518f30365b44 -> origin/main
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7094821Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7096119Z ##[group]Determining the checkout info
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7097933Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7103385Z [command]/usr/bin/git sparse-checkout disable
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7153327Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7206464Z ##[group]Checking out the ref
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7212043Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7278373Z Switched to a new branch 'main'
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7282723Z branch 'main' set up to track 'origin/main'.
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7288521Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7331670Z [command]/usr/bin/git log -1 --format=%H
+test	Run actions/checkout@v4	2026-12-21T03:37:25.7353616Z edd24ea1a708f00eb995db55b96f518f30365b44
+test	Run actions/setup-python@v5	﻿2026-12-21T03:37:25.7605389Z ##[group]Run actions/setup-python@v5
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7606418Z with:
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7606786Z   python-version: 3.11
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7607195Z   check-latest: false
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7610297Z   token: ***
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7610678Z   update-environment: true
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7611111Z   allow-prereleases: false
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7611727Z   freethreaded: false
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.7612121Z ##[endgroup]
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.8744347Z ##[group]Installed versions
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.8845689Z (node:2129) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.8847205Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.8848286Z Successfully set up CPython (3.11.18)
+test	Run actions/setup-python@v5	2026-12-21T03:37:25.8849453Z ##[endgroup]
+test	Install	﻿2026-12-21T03:37:25.9048261Z ##[group]Run pip install -q mootdx pyarrow
+test	Install	2026-12-21T03:37:25.9049302Z ^[[36;1mpip install -q mootdx pyarrow^[[0m
+test	Install	2026-12-21T03:37:25.9110648Z shell: /usr/bin/bash -e {0}
+test	Install	2026-12-21T03:37:25.9111489Z env:
+test	Install	2026-12-21T03:37:25.9112349Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:37:25.9114035Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	Install	2026-12-21T03:37:25.9115259Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:37:25.9116565Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:37:25.9117682Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	Install	2026-12-21T03:37:25.9118794Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	Install	2026-12-21T03:37:25.9119742Z ##[endgroup]
+test	traceback	﻿2026-12-21T03:37:38.3292147Z ##[group]Run timeout 60 python -c "
+test	traceback	2026-12-21T03:37:38.3292534Z ^[[36;1mtimeout 60 python -c "^[[0m
+test	traceback	2026-12-21T03:37:38.3292795Z ^[[36;1mimport traceback, sys^[[0m
+test	traceback	2026-12-21T03:37:38.3293049Z ^[[36;1msys.path.insert(0, '.')^[[0m
+test	traceback	2026-12-21T03:37:38.3293316Z ^[[36;1mimport fetch_ticks as ft^[[0m
+test	traceback	2026-12-21T03:37:38.3293560Z ^[[36;1m^[[0m
+test	traceback	2026-12-21T03:37:38.3293785Z ^[[36;1m# 强制 source=tdx 相关的参数^[[0m
+test	traceback	2026-12-21T03:37:38.3294031Z ^[[36;1mft.WORKERS = 1^[[0m
+test	traceback	2026-12-21T03:37:38.3294264Z ^[[36;1mft.PACE_S = 0.1^[[0m
+test	traceback	2026-12-21T03:37:38.3294494Z ^[[36;1mft.PACE_JITTER = 0.05^[[0m
+test	traceback	2026-12-21T03:37:38.3294720Z ^[[36;1m^[[0m
+test	traceback	2026-12-21T03:37:38.3294990Z ^[[36;1mprint('=== fetch_one 000001 2026-12-18 ===', flush=True)^[[0m
+test	traceback	2026-12-21T03:37:38.3295332Z ^[[36;1mtry:^[[0m
+test	traceback	2026-12-21T03:37:38.3295952Z ^[[36;1m    st, n = ft.fetch_one('000001', 'out_debug', '2026-12-18', source='tdx')^[[0m
+test	traceback	2026-12-21T03:37:38.3296346Z ^[[36;1m    print(f'fetch_one: st={st} n={n}', flush=True)^[[0m
+test	traceback	2026-12-21T03:37:38.3296689Z ^[[36;1mexcept Exception as e:^[[0m
+test	traceback	2026-12-21T03:37:38.3297009Z ^[[36;1m    print('=== TRACEBACK ===', flush=True)^[[0m
+test	traceback	2026-12-21T03:37:38.3297301Z ^[[36;1m    traceback.print_exc()^[[0m
+test	traceback	2026-12-21T03:37:38.3297576Z ^[[36;1m    print(f'=== FINAL: {e} ===', flush=True)^[[0m
+test	traceback	2026-12-21T03:37:38.3297837Z ^[[36;1m"^[[0m
+test	traceback	2026-12-21T03:37:38.3332527Z shell: /usr/bin/bash -e {0}
+test	traceback	2026-12-21T03:37:38.3332798Z env:
+test	traceback	2026-12-21T03:37:38.3333080Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	traceback	2026-12-21T03:37:38.3333493Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	traceback	2026-12-21T03:37:38.3333870Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	traceback	2026-12-21T03:37:38.3334215Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	traceback	2026-12-21T03:37:38.3334578Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	traceback	2026-12-21T03:37:38.3334920Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	traceback	2026-12-21T03:37:38.3335217Z ##[endgroup]
+test	traceback	2026-12-21T03:37:38.4756797Z Traceback (most recent call last):
+test	traceback	2026-12-21T03:37:38.4770773Z   File "<string>", line 4, in <module>
+test	traceback	2026-12-21T03:37:38.4789778Z   File "/home/runner/work/tick-fetch/tick-fetch/fetch_ticks.py", line 32, in <module>
+test	traceback	2026-12-21T03:37:38.4825901Z     import requests
+test	traceback	2026-12-21T03:37:38.4855742Z ModuleNotFoundError: No module named 'requests'
+test	traceback	2026-12-21T03:37:38.4927849Z ##[error]Process completed with exit code 1.
+test	Post Run actions/checkout@v4	﻿2026-12-21T03:37:38.5053200Z Post job cleanup.
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5773203Z [command]/usr/bin/git version
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5811004Z git version 2.56.1
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5842050Z Temporarily overriding HOME='/home/runner/work/_temp/6d5e34c7-4f8a-42d8-a69b-3931fbecd601' before making global git config changes
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5843444Z Adding repository directory to the temporary git global config as a safe directory
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5846405Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tick-fetch/tick-fetch
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5880992Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.5912147Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6177900Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6208774Z http.https://github.com/.extraheader
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6218147Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6261210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6548900Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post Run actions/checkout@v4	2026-12-21T03:37:38.6579975Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-21T03:37:38.6976461Z Cleaning up orphan processes
+test	Complete job	2026-12-21T03:37:38.7283775Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

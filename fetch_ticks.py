@@ -175,21 +175,24 @@ def fetch_via_tdx(code, date_str):
     secid = secid_of(code)
     market = secid.split(".")[0] if secid else "1"
     tdx_date = date_str.replace("-", "")   # YYYY-MM-DD → YYYYMMDD
-    client = _get_tdx_client()
 
     all_fills = []
     start = 0
+    reconnects = 0
+    MAX_RECONNECTS_PER_STOCK = 1
     while True:
         if _abort.is_set():
             raise RuntimeError("aborted (circuit breaker)")
         _pace()
         try:
+            client = _get_tdx_client()
             df = client.transactions(symbol=code, date=tdx_date, start=start, offset=TDX_PAGE_SIZE)
         except Exception as e:
-            # TDX 服务器可能临时断, 重连一次
-            print(f"[CLOUD-FETCH] TDX {code} start={start} 失败: {e}, 重连...", flush=True)
-            _tdx_client[0] = None
-            client = _get_tdx_client()
+            if reconnects >= MAX_RECONNECTS_PER_STOCK:
+                raise RuntimeError(f"TDX {code} exhausted {MAX_RECONNECTS_PER_STOCK} reconnects: {e}")
+            reconnects += 1
+            print(f"[CLOUD-FETCH] TDX {code} start={start} fail, reconnect {reconnects}/{MAX_RECONNECTS_PER_STOCK}", flush=True)
+            _tdx_client[0] = None   # force reconnect
             continue
         rows = len(df) if df is not None else 0
         if rows == 0:
