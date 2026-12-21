@@ -8,35 +8,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install
         run: pip install -q mootdx pyarrow
-      - name: mootdx raw vs fetch_ticks
+      - name: traceback
         run: |
           timeout 60 python -c "
           import traceback, sys
-          from mootdx.quotes import Quotes
+          sys.path.insert(0, '.')
+          import fetch_ticks as ft
 
-          # === 1) 直接 mootdx 单只 ===
-          print('=== 1) raw mootdx ===', flush=True)
-          t0 = __import__('time').time()
-          c = Quotes.factory(market='std')
-          print(f'connect {__import__(\"time\").time()-t0:.1f}s', flush=True)
-          df = c.transactions(symbol='000001', date='20261218', start=0, offset=2000)
-          print(f'000001 raw rows={len(df)}', flush=True)
+          # 强制 source=tdx 相关的参数
+          ft.WORKERS = 1
+          ft.PACE_S = 0.1
+          ft.PACE_JITTER = 0.05
 
-          # === 2) import fetch_ticks, 直接调 fetch_via_tdx ===
-          print('=== 2) fetch_ticks.fetch_via_tdx ===', flush=True)
+          print('=== fetch_one 000001 2026-12-18 ===', flush=True)
           try:
-              sys.path.insert(0, '.')
-              # patch _tdx_client 让它用已经创建的 c
-              import fetch_ticks as ft
-              ft._tdx_client[0] = c
-              fills = ft.fetch_via_tdx('000001', '2026-12-18')
-              print(f'fetch_via_tdx 000001 fills={len(fills)}', flush=True)
+              st, n = ft.fetch_one('000001', 'out_debug', '2026-12-18', source='tdx')
+              print(f'fetch_one: st={st} n={n}', flush=True)
           except Exception as e:
+              print('=== TRACEBACK ===', flush=True)
               traceback.print_exc()
-              print(f'fetch_via_tdx FAIL: {e}', flush=True)
+              print(f'=== FINAL: {e} ===', flush=True)
           "
