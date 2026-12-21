@@ -2,22 +2,20 @@
 """
 云端全市场逐笔补拉 (GitHub Actions 版)
 
-数据源 (东财, 单请求返回当天全天逐笔):
-  主: details/get  HTTP JSON
-  备: details/sse  SSE 首包 full=1 (HTTP 路径被封时仍可用)
+数据源:
+  --source em    (默认, 东财 details, Azure 易被封)
+  --source tdx   (通达信 mootdx, TCP 协议, 不封 IP, 推荐给 GitHub Actions)
 
 输出: out/ticks/YYYY-MM-DD/{code}.parquet
+      schema: ts/price/vol/cnt/dir
 
-防封策略 v2 (修复 Azure runner 被封问题):
-  - 多 HOST 轮换 (7 个东财 push2 节点, 每请求随机)
-  - 多 UA 轮换 (Chrome/Edge/Firefox/Safari 混合)
-  - 全局限速 0.5s/请求 + 随机抖动 (更保守)
-  - HTTP 失败先换 HOST 重试, 全部 HOST 都挂才切 SSE-only
-  - 连续 50 次网络失败 → 熔断中止本轮
-  - 多轮重试, 已落盘股票自动跳过 (断点续拉)
+防封策略:
+  - em: 多 host + 多 UA + 1.5-3s 安全限速
+  - tdx: 通达信不封 IP, 单线程 0.1s 足够
 
 用法:
-  python fetch_ticks.py --date 2026-12-20 --out out [--limit 20] [--workers 2]
+  python fetch_ticks.py --date 2026-12-20 --out out --source tdx
+  python fetch_ticks.py --date 2026-12-20 --out out --source em  --safe-mode
 """
 import argparse
 import json
@@ -34,6 +32,15 @@ import pyarrow.parquet as pq
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+# ====== TDX 公开服务器 (TCP 协议, 不封 IP) ======
+TDX_SERVERS = [
+    ("119.147.212.81", 7709),    # 通达信主服务器
+    ("112.74.214.43", 7709),     # 备用
+    ("221.231.141.60", 7709),    # 备用
+]
+TDX_PAGE_SIZE = 2000             # TDX 协议硬限制每页 2000 条
+_tdx_client = [None]             # lazily created
 
 # ====== 东财多 host 轮换 ======
 # 所有 push2 子域在本地均可达, Azure runner 可能封个别节点但不会全封
@@ -112,6 +119,97 @@ def _record_host_result(host, success):
 
 def _pick_ua():
     return random.choice(UAS)
+
+
+# ============================================================
+# TDX 数据源 (mootdx, TCP 协议, 不封 IP)
+# ============================================================
+def _get_tdx_client():
+    """懒加载 mootdx, 首个调用连接 TDX 服务器"""
+    if _tdx_client[0] is not None:
+        return _tdx_client[0]
+    from mootdx.quotes import Quotes
+    # 随机选一个 TDX 服务器; 连不上自动切换下一个
+    random.shuffle(TDX_SERVERS)
+    last_err = None
+    for ip, port in TDX_SERVERS:
+        try:
+            c = Quotes.factory(market='std', ip=ip, port=port)
+            # 探活: 拉 1 条测试
+            _ = c.transactions(symbol='600519', date='20261218', start=0, offset=1)
+            print(f"[CLOUD-FETCH] TDX 已连接 {ip}:{port}", flush=True)
+            _tdx_client[0] = c
+            return c
+        except Exception as e:
+            last_err = e
+            print(f"[CLOUD-FETCH] TDX {ip}:{port} 连接失败, 换下一个...", flush=True)
+    raise RuntimeError(f"TDX 所有服务器都连不上: {last_err}")
+
+
+def _tdx_to_fills(df, market, date_str):
+    """TDX DataFrame → 东财统一格式 fills list"""
+    if df is None or len(df) == 0:
+        return []
+    fills = []
+    for _, row in df.iterrows():
+        # TDX buyorsell: 0=主买, 1=主卖, 2=中性, 8=集合竞价, 5=盘后定价
+        # 东财 dir: 1=买, 2=卖, 4=撤单, 0=无
+        bs = int(row['buyorsell'])
+        if bs == 8:          # 集合竞价, 跳过
+            continue
+        if bs == 0:    # 主买
+            direction = 1
+        elif bs == 1:  # 主卖
+            direction = 2
+        else:          # 中性/盘后, 映射 0
+            direction = 0
+        time_str = str(row['time'])
+        if len(time_str) == 5:    # HH:MM, 补 00 秒
+            time_str = time_str + ":00"
+        fills.append({
+            "t": time_str,
+            "p": float(row['price']),
+            "v": int(row['vol']),
+            "c": 0,              # TDX 无 cnt (tradeCount)
+            "d": direction,
+        })
+    # 过滤虚拟竞价 + 排序
+    fills = [f for f in fills if not is_virtual_call_quote(f["t"], market)]
+    fills.sort(key=lambda x: x["t"])
+    return fills
+
+
+def fetch_via_tdx(code, date_str):
+    """mootdx 分页拉全天分笔 → fills list. 返回 [] 表示停牌"""
+    secid = secid_of(code)
+    market = secid.split(".")[0] if secid else "1"
+    tdx_date = date_str.replace("-", "")   # YYYY-MM-DD → YYYYMMDD
+    client = _get_tdx_client()
+
+    all_fills = []
+    start = 0
+    while True:
+        if _abort.is_set():
+            raise RuntimeError("aborted (circuit breaker)")
+        _pace()
+        try:
+            df = client.transactions(symbol=code, date=tdx_date, start=start, offset=TDX_PAGE_SIZE)
+        except Exception as e:
+            # TDX 服务器可能临时断, 重连一次
+            print(f"[CLOUD-FETCH] TDX {code} start={start} 失败: {e}, 重连...", flush=True)
+            _tdx_client[0] = None
+            client = _get_tdx_client()
+            continue
+        rows = len(df) if df is not None else 0
+        if rows == 0:
+            break
+        all_fills.extend(_tdx_to_fills(df, market, date_str))
+        if rows < TDX_PAGE_SIZE:
+            break
+        start += TDX_PAGE_SIZE
+        if start > 100000:   # 保护: 单日不超 10 万条 (极端活跃股上限)
+            break
+    return all_fills
 
 
 def secid_of(code):
@@ -303,9 +401,18 @@ def _pace():
         _last_req_ts[0] = time.time()
 
 
-def fetch_one(code, out_dir, date_str):
-    """单股票: HTTP 多 host 轮换 → SSE 多 host 备 → 落盘。返回 ('ok'|'empty', rows)"""
-    # HTTP 已经自己做了 host 轮换 (len(HOSTS) 次), 失败直接进 SSE
+def fetch_one(code, out_dir, date_str, source="em"):
+    """单股票: 按 source 走 em 或 tdx → 落盘。返回 ('ok'|'empty', rows)"""
+    if source == "tdx":
+        try:
+            fills = fetch_via_tdx(code, date_str)
+            if fills:
+                return ("ok", write_stock_parquet(out_dir, code, fills, date_str))
+            return ("empty", 0)
+        except Exception as e:
+            raise RuntimeError(f"TDX {code} fetch failed: {e}") from e
+
+    # === 东财: HTTP 多 host 轮换 → SSE 多 host 备 → 落盘 ===
     try:
         if not _sse_only[0]:
             fills = fetch_via_http(code)
@@ -331,12 +438,20 @@ def main():
     ap.add_argument("--max-minutes", type=int, default=150,
                     help="全局时间上限: 到点停止抓取, 已拉部分照常上传 (防节点故障空转数小时)")
     ap.add_argument("--safe-mode", action="store_true",
-                    help="极保守模式 (本地补拉用): 单线程 + 2s/请求 + 每 500 只休息 2min, "
-                         "按东财官方安全限速 1.5-3s 取中间值, 避免触发 IP 封禁")
+                    help="极保守模式 (东财本地补拉用): 单线程 + 2s/请求 + 每 500 只休息 2min")
+    ap.add_argument("--source", default="em", choices=["em", "tdx"],
+                    help="数据源: em=东财 details (默认, Azure 易封), tdx=通达信 mootdx (不封 IP, 推荐给 GitHub Actions)")
     args = ap.parse_args()
 
-    # ====== safe-mode 覆盖所有参数 ======
-    if args.safe_mode:
+    # ====== 数据源适配 ======
+    if args.source == "tdx":
+        # TDX: 单线程 + 0.1s 足够 (TCP 协议不封 IP), 失败重试多轮
+        args.workers = 1
+        globals()["PACE_S"] = 0.1
+        globals()["PACE_JITTER"] = 0.05
+        globals()["MAX_ROUNDS"] = 5
+        print(f"[CLOUD-FETCH] 数据源=通达信 TDX (TCP, 不封 IP), workers=1, pace=0.1s", flush=True)
+    elif args.safe_mode:
         args.workers = 1
         globals()["PACE_S"] = 2.0       # 网上经验: 东财安全 1.5-3s/请求, 取中间
         globals()["PACE_JITTER"] = 0.5
@@ -371,7 +486,7 @@ def main():
         netfail, fail_streak = [], 0
         _abort.clear()
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
-            futs = {ex.submit(fetch_one, c, out_dir, args.date): c for c in todo}
+            futs = {ex.submit(fetch_one, c, out_dir, args.date, args.source): c for c in todo}
             done = 0
             for fut in as_completed(futs):
                 if time.time() - t_start > args.max_minutes * 60:
@@ -425,10 +540,10 @@ def main():
           f"deadline={deadline_reached} files={total_files}", flush=True)
     # 摘要文件: workflow 据此在 Release 标题/备注标注 PARTIAL (成功率过低时)
     with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as f:
-        json.dump({"date": args.date, "ok": grand["ok"], "rows": grand["rows"],
-                   "empty": grand["empty"], "netfail": len(netfail),
-                   "aborted": aborted, "deadline": deadline_reached,
-                   "files": total_files,
+        json.dump({"date": args.date, "source": args.source, "ok": grand["ok"],
+                   "rows": grand["rows"], "empty": grand["empty"],
+                   "netfail": len(netfail), "aborted": aborted,
+                   "deadline": deadline_reached, "files": total_files,
                    "elapsed_min": round((time.time() - t_start) / 60, 1)}, f,
                   ensure_ascii=False)
     if grand["ok"] == 0:
