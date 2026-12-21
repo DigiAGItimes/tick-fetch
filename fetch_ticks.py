@@ -4,21 +4,20 @@
 
 数据源 (东财, 单请求返回当天全天逐笔):
   主: details/get  HTTP JSON
-  备: details/sse  SSE 首包 full=1 (HTTP 路径被封时仍可用, 实测封禁只针对部分路径)
+  备: details/sse  SSE 首包 full=1 (HTTP 路径被封时仍可用)
 
 输出: out/ticks/YYYY-MM-DD/{code}.parquet
-      schema 与本地 tick_store 完全一致:
-      ts=int64(墙钟时间按UTC解释的毫秒, 与本地 UTC+8 机器落盘约定相同)
-      price=int32(价格x1000) vol=int32(手) cnt=int32 dir=int8
 
-防封策略:
-  - 全局限速 0.25s/请求 + 随机抖动
-  - HTTP 路径连续失败 5 次 → 自动切换 SSE-only 模式
-  - 连续 30 次网络失败 → 熔断中止本轮
-  - 多轮重试 (轮间等待 40 分钟), 已落盘股票自动跳过 (断点续拉)
+防封策略 v2 (修复 Azure runner 被封问题):
+  - 多 HOST 轮换 (7 个东财 push2 节点, 每请求随机)
+  - 多 UA 轮换 (Chrome/Edge/Firefox/Safari 混合)
+  - 全局限速 0.5s/请求 + 随机抖动 (更保守)
+  - HTTP 失败先换 HOST 重试, 全部 HOST 都挂才切 SSE-only
+  - 连续 50 次网络失败 → 熔断中止本轮
+  - 多轮重试, 已落盘股票自动跳过 (断点续拉)
 
 用法:
-  python fetch_ticks.py --date 2026-12-15 --out out [--limit 20] [--workers 4]
+  python fetch_ticks.py --date 2026-12-20 --out out [--limit 20] [--workers 2]
 """
 import argparse
 import json
@@ -34,26 +33,72 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
 
-HOST = "http://30.push2.eastmoney.com"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-JSON_HEADERS = {"User-Agent": UA, "Referer": HOST + "/", "Accept": "application/json"}
-SSE_HEADERS = {"Accept": "text/event-stream", "Origin": HOST, "Referer": HOST + "/",
-               "User-Agent": UA, "Accept-Encoding": "identity"}
+# ====== 东财多 host 轮换 ======
+# 所有 push2 子域在本地均可达, Azure runner 可能封个别节点但不会全封
+HOSTS = [
+    "http://push2.eastmoney.com",
+    "http://10.push2.eastmoney.com",
+    "http://11.push2.eastmoney.com",
+    "http://20.push2.eastmoney.com",
+    "http://21.push2.eastmoney.com",
+    "http://30.push2.eastmoney.com",
+    "http://31.push2.eastmoney.com",
+]
 
-PACE_S = 0.25          # 全局限速: 相邻请求最小间隔
-PACE_JITTER = 0.10     # 随机抖动上限
-WORKERS = 4            # 并发线程 (云端保守值)
-FAIL_STREAK_LIMIT = 30     # 连续网络失败熔断阈值
-HTTP_BAN_SWITCH = 5        # HTTP 连续失败 N 次 → 切 SSE-only
+# ====== 多 UA 轮换 (真实浏览器指纹) ======
+UAS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+    "(KHTML, like Gecko) Version/17.3 Safari/605.1.15",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 "
+    "(KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
+]
+
+# ====== 全局参数 ======
+PACE_S = 0.5           # 全局限速: 相邻请求最小间隔 (更保守)
+PACE_JITTER = 0.25     # 随机抖动上限
+WORKERS = 2            # 默认并发 (云端降为 2, 单线程更像真人)
+FAIL_STREAK_LIMIT = 50     # 连续网络失败熔断阈值 (调高, 防单一 host 被封误判)
 MAX_ROUNDS = 3             # 最大重试轮数
 ROUND_WAIT_S = 40 * 60     # 轮间等待 (封禁通常 ~40 分钟解除)
 
 _pace_lock = threading.Lock()
 _last_req_ts = [0.0]
 _abort = threading.Event()
-_http_fail_streak = [0]
-_sse_only = [False]
+_host_lock = threading.Lock()
+_bad_hosts = set()         # 被封的 host (HTTP 连续失败 ≥3)
+_sse_only = [False]        # 所有 host 都 BAD 才设 True
+
+
+def _pick_host():
+    """随机选一个未被标记为 BAD 的 host; 全 BAD 则回退到剩余最少用的"""
+    with _host_lock:
+        good = [h for h in HOSTS if h not in _bad_hosts]
+        if good:
+            return random.choice(good)
+        # 全坏了, 强制清理后挑一个 (可能封禁已解除)
+        if len(_bad_hosts) >= len(HOSTS):
+            _bad_hosts.clear()
+        return random.choice(HOSTS)
+
+
+def _mark_host_bad(host):
+    """host HTTP 连续失败 → 标记 BAD, 触发轮换"""
+    with _host_lock:
+        _bad_hosts.add(host)
+        if len(_bad_hosts) >= len(HOSTS):
+            _sse_only[0] = True
+            print(f"[CLOUD-FETCH] 所有 {len(HOSTS)} 个 HTTP host 都被封 → 切换 SSE-only", flush=True)
+
+
+def _pick_ua():
+    return random.choice(UAS)
 
 
 def secid_of(code):
@@ -101,68 +146,91 @@ def _filter_fills(details, market):
     return fills
 
 
-def _pace():
-    """全局限速: 相邻请求至少间隔 PACE_S + 随机抖动"""
-    with _pace_lock:
-        wait = PACE_S + random.uniform(0, PACE_JITTER) - (time.time() - _last_req_ts[0])
-        if wait > 0:
-            time.sleep(wait)
-        _last_req_ts[0] = time.time()
-
-
-def _query_url(path):
-    return (f"{HOST}{path}"
+def _query_url(host, path, secid):
+    """拼 URL, host/secid 参数化"""
+    return (f"{host}{path}"
             "?fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55"
             "&mpi=2000&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&pos=-0"
-            "&secid={secid}&wbp2u=|0|0|0|web")
-
-
-URL_HTTP = _query_url("/api/qt/stock/details/get")
-URL_SSE = _query_url("/api/qt/stock/details/sse")
+            f"&secid={secid}&wbp2u=|0|0|0|web")
 
 
 def fetch_via_http(code):
-    """details/get 单请求取全天逐笔"""
+    """details/get 多 host 轮换: 失败自动切下一个 host, 全 host 都挂才抛异常"""
     secid = secid_of(code)
-    _pace()
-    r = requests.get(URL_HTTP.format(secid=secid), headers=JSON_HEADERS, timeout=15)
-    j = r.json()
-    details = (j.get("data") or {}).get("details") or []
-    return _filter_fills(details, secid.split(".")[0])
-
-
-def fetch_via_sse(code, deadline_s=25):
-    """details/sse 连接后取首个 full=1 快照包 (= 全天逐笔), 随即断开"""
-    secid = secid_of(code)
-    _pace()
-    t0 = time.monotonic()
-    r = requests.get(URL_SSE.format(secid=secid), headers=SSE_HEADERS,
-                     stream=True, timeout=(10, 20))
-    try:
-        if r.status_code != 200:
-            raise RuntimeError(f"SSE HTTP {r.status_code}")
-        for raw in r.iter_lines(decode_unicode=True):
-            if time.monotonic() - t0 > deadline_s:
-                raise RuntimeError("SSE deadline exceeded")
-            if raw is None:
-                continue
-            line = raw.rstrip("\r")
-            if not line.startswith("data:"):
-                continue
-            cand = line[5:].strip()
-            if not cand or cand == "null":
-                continue  # keepalive
-            obj = json.loads(cand)
-            if obj.get("full") == 1:
-                details = (obj.get("data") or {}).get("details") or []
-                return _filter_fills(details, secid.split(".")[0])
-            # 非全量包 (异常场景): 继续读下一包
-        raise RuntimeError("SSE no full=1 event")
-    finally:
+    last_err = None
+    tried_hosts = []
+    for attempt in range(len(HOSTS)):
+        if _abort.is_set():
+            raise RuntimeError("aborted (circuit breaker)")
+        host = _pick_host()
+        if host in tried_hosts:
+            continue
+        tried_hosts.append(host)
+        ua = _pick_ua()
+        _pace()
         try:
-            r.close()
-        except Exception:
-            pass
+            url = _query_url(host, "/api/qt/stock/details/get", secid)
+            headers = {"User-Agent": ua, "Referer": host + "/", "Accept": "application/json",
+                       "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
+            r = requests.get(url, headers=headers, timeout=15)
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}")
+            j = r.json()
+            details = (j.get("data") or {}).get("details") or []
+            return _filter_fills(details, secid.split(".")[0])
+        except Exception as e:
+            last_err = e
+            _mark_host_bad(host)
+            if len(tried_hosts) >= len(HOSTS):
+                break
+            time.sleep(random.uniform(0.3, 1.0))
+    raise last_err
+
+
+def fetch_via_sse(code, deadline_s=30):
+    """details/sse 多 host 轮换"""
+    secid = secid_of(code)
+    last_err = None
+    for _ in range(3):   # SSE 重试 3 次即可 (慢)
+        if _abort.is_set():
+            raise RuntimeError("aborted (circuit breaker)")
+        host = _pick_host()
+        ua = _pick_ua()
+        _pace()
+        t0 = time.monotonic()
+        url = _query_url(host, "/api/qt/stock/details/sse", secid)
+        headers = {"Accept": "text/event-stream", "Origin": host, "Referer": host + "/",
+                   "User-Agent": ua, "Accept-Encoding": "identity"}
+        try:
+            r = requests.get(url, headers=headers, stream=True, timeout=(10, 25))
+            try:
+                if r.status_code != 200:
+                    raise RuntimeError(f"SSE HTTP {r.status_code}")
+                for raw in r.iter_lines(decode_unicode=True):
+                    if time.monotonic() - t0 > deadline_s:
+                        raise RuntimeError("SSE deadline exceeded")
+                    if raw is None:
+                        continue
+                    line = raw.rstrip("\r")
+                    if not line.startswith("data:"):
+                        continue
+                    cand = line[5:].strip()
+                    if not cand or cand == "null":
+                        continue
+                    obj = json.loads(cand)
+                    if obj.get("full") == 1:
+                        details = (obj.get("data") or {}).get("details") or []
+                        return _filter_fills(details, secid.split(".")[0])
+                raise RuntimeError("SSE no full=1 event")
+            finally:
+                try:
+                    r.close()
+                except Exception:
+                    pass
+        except Exception as e:
+            last_err = e
+            time.sleep(random.uniform(0.5, 2.0))
+    raise last_err
 
 
 SCHEMA = pa.schema([
@@ -207,38 +275,31 @@ def write_stock_parquet(out_dir, code, fills, date_str):
     return len(rows)
 
 
+def _pace():
+    """全局限速: 相邻请求至少间隔 PACE_S + 随机抖动"""
+    with _pace_lock:
+        wait = PACE_S + random.uniform(0, PACE_JITTER) - (time.time() - _last_req_ts[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_req_ts[0] = time.time()
+
+
 def fetch_one(code, out_dir, date_str):
-    """单股票: HTTP 主 → SSE 备 → 落盘。返回 ('ok'|'empty', rows)"""
-    last_err = None
-    for attempt in range(3):
-        if _abort.is_set():
-            raise RuntimeError("aborted (circuit breaker)")
-        if attempt:
-            time.sleep((0, 2, 5)[attempt])
-        try:
-            fills = None
-            if not _sse_only[0]:
-                try:
-                    fills = fetch_via_http(code)
-                    with _pace_lock:
-                        _http_fail_streak[0] = 0
-                except Exception as e:
-                    last_err = e
-                    with _pace_lock:
-                        _http_fail_streak[0] += 1
-                        if _http_fail_streak[0] >= HTTP_BAN_SWITCH:
-                            _sse_only[0] = True
-                            print("[CLOUD-FETCH] HTTP 连续失败 → 切换 SSE-only 模式", flush=True)
-            if fills is None:
-                fills = fetch_via_sse(code)
-                with _pace_lock:
-                    _http_fail_streak[0] = 0
-            if not fills:
-                return ("empty", 0)   # 接口正常但无成交 (停牌), 不算故障
-            return ("ok", write_stock_parquet(out_dir, code, fills, date_str))
-        except Exception as e:
-            last_err = e
-    raise last_err
+    """单股票: HTTP 多 host 轮换 → SSE 多 host 备 → 落盘。返回 ('ok'|'empty', rows)"""
+    # HTTP 已经自己做了 host 轮换 (len(HOSTS) 次), 失败直接进 SSE
+    try:
+        if not _sse_only[0]:
+            fills = fetch_via_http(code)
+            if fills:
+                return ("ok", write_stock_parquet(out_dir, code, fills, date_str))
+            return ("empty", 0)
+    except Exception:
+        pass  # HTTP 全 host 都挂了, 继续 SSE
+    # SSE 也自己做了 host 轮换
+    fills = fetch_via_sse(code)
+    if not fills:
+        return ("empty", 0)
+    return ("ok", write_stock_parquet(out_dir, code, fills, date_str))
 
 
 def main():
