@@ -1,5 +1,7 @@
 name: debug-tdx
-on: workflow_dispatch:
+
+on:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -33,10 +35,10 @@ jobs:
           t0 = time.time()
           try:
             c = Quotes.factory(market='std', ip='119.147.212.81', port=7709)
-            print(f'连接成功 {time.time()-t0:.2f}s')
+            print(f'connect OK {time.time()-t0:.2f}s')
             t1 = time.time()
             df = c.transactions(symbol='600519', date='20261218', start=0, offset=5)
-            print(f'拉取成功 {time.time()-t1:.2f}s rows={len(df)}')
+            print(f'fetch OK {time.time()-t1:.2f}s rows={len(df)}')
             print(df)
           except Exception as e:
             print(f'FAIL {time.time()-t0:.2f}s {type(e).__name__}: {e}')
