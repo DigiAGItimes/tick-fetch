@@ -34,16 +34,17 @@ jobs:
           python-version: '3.11'
 
       - name: Install deps
-        run: pip install -q requests pyarrow
+        run: pip install -q requests pyarrow mootdx
 
       - name: Fetch ticks
         env:
           GH_TOKEN: ${{ github.token }}
           FETCH_DATE: ${{ inputs.date }}
           FETCH_LIMIT: ${{ inputs.limit }}
+          FETCH_SOURCE: tdx
         run: |
           DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
-          echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
+          echo "DATE=$DATE SOURCE=$FETCH_SOURCE" | tee -a "$GITHUB_ENV"
 
           # ========= PARTIAL 补拉逻辑 =========
           PARTIAL_MODE=0
@@ -65,7 +66,6 @@ jobs:
           fi
 
           if [ "$SKIP_FETCH" != "1" ]; then
-            # PARTIAL 模式: 先下载已有 tar.gz 解压, fetch_ticks 自动跳过已落盘的
             if [ "$PARTIAL_MODE" -eq 1 ]; then
               mkdir -p out/ticks/$DATE
               gh release download "ticks-$DATE" -p "ticks-$DATE.tar.gz" -D out
@@ -75,10 +75,11 @@ jobs:
             fi
 
             if [ -n "$FETCH_LIMIT" ]; then
-              python fetch_ticks.py --date "$DATE" --out out --limit "$FETCH_LIMIT" \
-                                    --max-minutes 240
+              python fetch_ticks.py --date "$DATE" --out out --source "$FETCH_SOURCE" \
+                                    --limit "$FETCH_LIMIT" --max-minutes 240
             else
-              python fetch_ticks.py --date "$DATE" --out out --max-minutes 240
+              python fetch_ticks.py --date "$DATE" --out out --source "$FETCH_SOURCE" \
+                                    --max-minutes 240
             fi
           fi
 
@@ -103,5 +104,5 @@ jobs:
             gh release create "ticks-$DATE" "ticks-$DATE.tar.gz" --title "${PART}逐笔数据 $DATE" --notes "stocks=$N ok=$OKN"
           fi
           gh release edit "ticks-$DATE" --title "${PART}逐笔数据 $DATE" \
-            --notes "stocks=$N ok=$OKN, 自动抓取 (东财 SSE/HTTP), schema: ts/price/vol/cnt/dir"
+            --notes "stocks=$N ok=$OKN source=$FETCH_SOURCE, schema: ts/price/vol/cnt/dir"
           echo "uploaded: https://github.com/$GITHUB_REPOSITORY/releases/tag/ticks-$DATE"
