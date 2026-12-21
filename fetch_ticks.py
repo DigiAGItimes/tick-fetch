@@ -331,17 +331,17 @@ def main():
     ap.add_argument("--max-minutes", type=int, default=150,
                     help="全局时间上限: 到点停止抓取, 已拉部分照常上传 (防节点故障空转数小时)")
     ap.add_argument("--safe-mode", action="store_true",
-                    help="极保守模式 (本地补拉用): 单线程 + 1s/请求 + 每 500 只休息 2min, "
-                         "避免触发东财 IP 临时封禁")
+                    help="极保守模式 (本地补拉用): 单线程 + 2s/请求 + 每 500 只休息 2min, "
+                         "按东财官方安全限速 1.5-3s 取中间值, 避免触发 IP 封禁")
     args = ap.parse_args()
 
     # ====== safe-mode 覆盖所有参数 ======
     if args.safe_mode:
         args.workers = 1
-        globals()["PACE_S"] = 1.0       # 每请求 1 秒
-        globals()["PACE_JITTER"] = 0.3
+        globals()["PACE_S"] = 2.0       # 网上经验: 东财安全 1.5-3s/请求, 取中间
+        globals()["PACE_JITTER"] = 0.5
         globals()["MAX_ROUNDS"] = 5      # 多几轮补拉
-        print("[SAFE-MODE] 极保守模式启用: workers=1, pace=1.0s, 每 500 只休息 2min", flush=True)
+        print("[SAFE-MODE] 极保守模式启用: workers=1, pace=2.0s, 每 500 只休息 2min", flush=True)
 
     datetime.strptime(args.date, "%Y-%m-%d")  # 校验
     t_start = time.time()
