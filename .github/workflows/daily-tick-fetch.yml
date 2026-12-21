@@ -34,7 +34,11 @@ jobs:
           python-version: '3.11'
 
       - name: Install deps
-        run: pip install -q requests pyarrow mootdx
+        run: |
+          pip install -q requests pyarrow mootdx
+          # mootdx 首次运行必须先跑通一次 Quotes.factory() 让它测速生成 config.json
+          # 否则后面 import fetch_ticks 时 Quotes.factory 会崩 "请手动运行 bestip"
+          python -c "from mootdx.quotes import Quotes; c=Quotes.factory(market='std'); print('mootdx OK, best=', c.bestip if hasattr(c,'bestip') else '?')" || echo "mootdx preflight done"
 
       - name: Fetch ticks
         env:
