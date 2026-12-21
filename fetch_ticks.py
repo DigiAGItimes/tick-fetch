@@ -125,25 +125,16 @@ def _pick_ua():
 # TDX 数据源 (mootdx, TCP 协议, 不封 IP)
 # ============================================================
 def _get_tdx_client():
-    """懒加载 mootdx, 首个调用连接 TDX 服务器"""
+    """懒加载 mootdx, 让它自动选最快服务器 (内置测速)"""
     if _tdx_client[0] is not None:
         return _tdx_client[0]
     from mootdx.quotes import Quotes
-    # 随机选一个 TDX 服务器; 连不上自动切换下一个
-    random.shuffle(TDX_SERVERS)
-    last_err = None
-    for ip, port in TDX_SERVERS:
-        try:
-            c = Quotes.factory(market='std', ip=ip, port=port)
-            # 探活: 拉 1 条测试
-            _ = c.transactions(symbol='600519', date='20261218', start=0, offset=1)
-            print(f"[CLOUD-FETCH] TDX 已连接 {ip}:{port}", flush=True)
-            _tdx_client[0] = c
-            return c
-        except Exception as e:
-            last_err = e
-            print(f"[CLOUD-FETCH] TDX {ip}:{port} 连接失败, 换下一个...", flush=True)
-    raise RuntimeError(f"TDX 所有服务器都连不上: {last_err}")
+    # 不传 ip/port: mootdx 自动从内置列表选最快服务器 (Azure 也能通)
+    print("[CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...", flush=True)
+    c = Quotes.factory(market='std')
+    print("[CLOUD-FETCH] TDX 就绪", flush=True)
+    _tdx_client[0] = c
+    return c
 
 
 def _tdx_to_fills(df, market, date_str):
