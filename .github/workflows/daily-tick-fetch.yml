@@ -34,11 +34,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install deps
-        run: |
-          pip install -q requests pyarrow mootdx
-          # mootdx 首次运行需要先生成 config.json (测速选最快服务器)
-          python -m mootdx bestip -q || true
-          echo "mootdx config ready"
+        run: pip install -q requests pyarrow mootdx
 
       - name: Fetch ticks
         env:

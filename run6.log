@@ -1,0 +1,349 @@
+﻿fetch	Set up job	﻿2026-12-21T03:41:00.7260595Z Current runner version: '2.338.2'
+fetch	Set up job	2026-12-21T03:41:00.7282171Z ##[group]Runner Image Provisioner
+fetch	Set up job	2026-12-21T03:41:00.7283282Z Hosted Compute Agent
+fetch	Set up job	2026-12-21T03:41:00.7284332Z Version: 20261207.648
+fetch	Set up job	2026-12-21T03:41:00.7285137Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+fetch	Set up job	2026-12-21T03:41:00.7286144Z Build Date: 2026-12-07T12:11:09Z
+fetch	Set up job	2026-12-21T03:41:00.7287033Z Worker ID: {694135ee-3e9a-4cc8-80a8-8dfa1e2eb809}
+fetch	Set up job	2026-12-21T03:41:00.7287963Z Region: eastus2
+fetch	Set up job	2026-12-21T03:41:00.7288777Z Cloud: Azure
+fetch	Set up job	2026-12-21T03:41:00.7289469Z ##[endgroup]
+fetch	Set up job	2026-12-21T03:41:00.7290998Z ##[group]Operating System
+fetch	Set up job	2026-12-21T03:41:00.7291817Z Ubuntu
+fetch	Set up job	2026-12-21T03:41:00.7292444Z 26.04.1
+fetch	Set up job	2026-12-21T03:41:00.7293108Z LTS
+fetch	Set up job	2026-12-21T03:41:00.7293710Z ##[endgroup]
+fetch	Set up job	2026-12-21T03:41:00.7294682Z ##[group]Runner Image
+fetch	Set up job	2026-12-21T03:41:00.7295430Z Image: ubuntu-26.04
+fetch	Set up job	2026-12-21T03:41:00.7296105Z Version: 20261214.36.1
+fetch	Set up job	2026-12-21T03:41:00.7297016Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+fetch	Set up job	2026-12-21T03:41:00.7298473Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+fetch	Set up job	2026-12-21T03:41:00.7299279Z ##[endgroup]
+fetch	Set up job	2026-12-21T03:41:00.7300304Z ##[group]GITHUB_TOKEN Permissions
+fetch	Set up job	2026-12-21T03:41:00.7302184Z Contents: write
+fetch	Set up job	2026-12-21T03:41:00.7302699Z Metadata: read
+fetch	Set up job	2026-12-21T03:41:00.7303235Z ##[endgroup]
+fetch	Set up job	2026-12-21T03:41:00.7305453Z Secret source: Actions
+fetch	Set up job	2026-12-21T03:41:00.7306627Z Cache mode: write
+fetch	Set up job	2026-12-21T03:41:00.7307328Z Prepare workflow directory
+fetch	Set up job	2026-12-21T03:41:00.7666696Z Prepare all required actions
+fetch	Set up job	2026-12-21T03:41:00.7746286Z Getting action download info
+fetch	Set up job	2026-12-21T03:41:01.0201664Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+fetch	Set up job	2026-12-21T03:41:01.1206323Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+fetch	Set up job	2026-12-21T03:41:01.3009988Z Complete job name: fetch
+fetch	Run actions/checkout@v4	﻿2026-12-21T03:41:01.3727674Z ##[group]Run actions/checkout@v4
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3728379Z with:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3728756Z   repository: DigiAGItimes/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3732045Z   token: ***
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3732410Z   ssh-strict: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3732774Z   ssh-user: git
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3733134Z   persist-credentials: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3733528Z   clean: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3733897Z   sparse-checkout-cone-mode: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3734595Z   fetch-depth: 1
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3734945Z   fetch-tags: false
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3735300Z   show-progress: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3735659Z   lfs: false
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3735997Z   submodules: false
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3736359Z   set-safe-directory: true
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3736766Z   allow-unsafe-pr-checkout: false
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.3737394Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4566343Z Syncing repository: DigiAGItimes/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4568684Z ##[group]Getting Git version info
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4569626Z Working directory is '/home/runner/work/tick-fetch/tick-fetch'
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4571097Z [command]/usr/bin/git version
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4571747Z git version 2.56.1
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4593519Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4601774Z Temporarily overriding HOME='/home/runner/work/_temp/b78ec8ff-3bb2-444a-829d-6481459a49bf' before making global git config changes
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4603692Z Adding repository directory to the temporary git global config as a safe directory
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4606111Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tick-fetch/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4661488Z Deleting the contents of '/home/runner/work/tick-fetch/tick-fetch'
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4665867Z ##[group]Initializing the repository
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4669366Z [command]/usr/bin/git init /home/runner/work/tick-fetch/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4776701Z hint: Using 'master' as the name for the initial branch. This default branch name
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4778434Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4780185Z hint: to use in all of your new repositories, which will suppress this warning,
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4781301Z hint: call:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4781960Z hint:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4782709Z hint: 	git config --global init.defaultBranch <name>
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4783632Z hint:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4784666Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4786015Z hint: 'development'. The just-created branch can be renamed via this command:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4787125Z hint:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4787858Z hint: 	git branch -m <name>
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4788654Z hint:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4789648Z hint: Disable this message with "git config set advice.defaultBranchName false"
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4793748Z Initialized empty Git repository in /home/runner/work/tick-fetch/tick-fetch/.git/
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4802632Z [command]/usr/bin/git remote add origin https://github.com/DigiAGItimes/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4856562Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4857278Z ##[group]Disabling automatic garbage collection
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4859942Z [command]/usr/bin/git config --local gc.auto 0
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4893759Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4895140Z ##[group]Setting up auth
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4901392Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.4940386Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5321773Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5352268Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5587368Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5616516Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5842130Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5877104Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5883798Z ##[group]Fetching the repository
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.5885557Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b682d248da34d35e215a09b17ffd860f8579024b:refs/remotes/origin/main
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8022575Z From https://github.com/DigiAGItimes/tick-fetch
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8023948Z  * [new ref]         b682d248da34d35e215a09b17ffd860f8579024b -> origin/main
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8027011Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8028133Z ##[group]Determining the checkout info
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8029297Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8030123Z [command]/usr/bin/git sparse-checkout disable
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8073128Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8100740Z ##[group]Checking out the ref
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8104838Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8164624Z Switched to a new branch 'main'
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8168042Z branch 'main' set up to track 'origin/main'.
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8172999Z ##[endgroup]
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8211239Z [command]/usr/bin/git log -1 --format=%H
+fetch	Run actions/checkout@v4	2026-12-21T03:41:01.8234800Z b682d248da34d35e215a09b17ffd860f8579024b
+fetch	Run actions/setup-python@v5	﻿2026-12-21T03:41:01.8487281Z ##[group]Run actions/setup-python@v5
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8487809Z with:
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8488177Z   python-version: 3.11
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8488580Z   check-latest: false
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8491957Z   token: ***
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8492342Z   update-environment: true
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8492779Z   allow-prereleases: false
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8493209Z   freethreaded: false
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.8493781Z ##[endgroup]
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.9548072Z ##[group]Installed versions
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.9680625Z (node:2107) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.9682442Z (Use `node --trace-deprecation ...` to show where the warning was created)
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.9683600Z Successfully set up CPython (3.11.18)
+fetch	Run actions/setup-python@v5	2026-12-21T03:41:01.9685056Z ##[endgroup]
+fetch	Install deps	﻿2026-12-21T03:41:01.9836521Z ##[group]Run pip install -q requests pyarrow mootdx
+fetch	Install deps	2026-12-21T03:41:01.9837773Z ^[[36;1mpip install -q requests pyarrow mootdx^[[0m
+fetch	Install deps	2026-12-21T03:41:01.9838779Z ^[[36;1m# mootdx 首次运行需要先生成 config.json (测速选最快服务器)^[[0m
+fetch	Install deps	2026-12-21T03:41:01.9839709Z ^[[36;1mpython -m mootdx bestip -q || true^[[0m
+fetch	Install deps	2026-12-21T03:41:01.9840552Z ^[[36;1mecho "mootdx config ready"^[[0m
+fetch	Install deps	2026-12-21T03:41:01.9898407Z shell: /usr/bin/bash -e {0}
+fetch	Install deps	2026-12-21T03:41:01.9899127Z env:
+fetch	Install deps	2026-12-21T03:41:01.9899834Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Install deps	2026-12-21T03:41:01.9901010Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+fetch	Install deps	2026-12-21T03:41:01.9902154Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Install deps	2026-12-21T03:41:01.9903179Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Install deps	2026-12-21T03:41:01.9904378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Install deps	2026-12-21T03:41:01.9905444Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+fetch	Install deps	2026-12-21T03:41:01.9906337Z ##[endgroup]
+fetch	Install deps	2026-12-21T03:41:13.8266968Z Usage: python -m mootdx bestip [OPTIONS]
+fetch	Install deps	2026-12-21T03:41:13.8267472Z 
+fetch	Install deps	2026-12-21T03:41:13.8267642Z Error: No such option '-q'.
+fetch	Install deps	2026-12-21T03:41:13.8874730Z mootdx config ready
+fetch	Fetch ticks	﻿2026-12-21T03:41:13.8923246Z ##[group]Run DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+fetch	Fetch ticks	2026-12-21T03:41:13.8923711Z ^[[36;1mDATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8924308Z ^[[36;1mecho "DATE=$DATE SOURCE=$FETCH_SOURCE" | tee -a "$GITHUB_ENV"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8924650Z ^[[36;1m^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8924892Z ^[[36;1m# ========= PARTIAL 补拉逻辑 =========^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8925166Z ^[[36;1mPARTIAL_MODE=0^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8925407Z ^[[36;1mif [ -z "$FETCH_LIMIT" ]; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8925730Z ^[[36;1m  if gh release view "ticks-$DATE" >/dev/null 2>&1; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8926094Z ^[[36;1m    N0=$(gh release view "ticks-$DATE" --json body -q '.body' \^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8926481Z ^[[36;1m         | grep -o 'stocks=[0-9]*' | head -1 | cut -d= -f2 || echo 0)^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8926900Z ^[[36;1m    OK0=$(gh release view "ticks-$DATE" --json body -q '.body' \^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8927309Z ^[[36;1m          | grep -o 'ok=[0-9]*' | head -1 | cut -d= -f2 || echo 0)^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8927710Z ^[[36;1m    echo "[check] existing release: stocks=$N0 ok=$OK0"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8928050Z ^[[36;1m    if [ -n "$OK0" ] && [ "$OK0" -ge 2500 ]; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8928378Z ^[[36;1m      echo "[skip] release ticks-$DATE 已完整 (ok=$OK0), 跳过抓取"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8928722Z ^[[36;1m      echo "SKIP_FETCH=1" | tee -a "$GITHUB_ENV"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8929000Z ^[[36;1m    else^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8929266Z ^[[36;1m      echo "[partial] release ticks-$DATE 是 PARTIAL, 进入补拉模式"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8929590Z ^[[36;1m      PARTIAL_MODE=1^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8929837Z ^[[36;1m    fi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8930048Z ^[[36;1m  fi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8930253Z ^[[36;1mfi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8930450Z ^[[36;1m^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8930665Z ^[[36;1mif [ "$SKIP_FETCH" != "1" ]; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8930941Z ^[[36;1m  if [ "$PARTIAL_MODE" -eq 1 ]; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8931235Z ^[[36;1m    mkdir -p out/ticks/$DATE^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8931567Z ^[[36;1m    gh release download "ticks-$DATE" -p "ticks-$DATE.tar.gz" -D out^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8931977Z ^[[36;1m    tar -xzf "out/ticks-$DATE.tar.gz" -C out/ticks^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8932348Z ^[[36;1m    N_EXIST=$(ls out/ticks/$DATE/*.parquet 2>/dev/null | wc -l || echo 0)^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8932959Z ^[[36;1m    echo "[partial] 补拉模式启动: 已有 $N_EXIST 个 parquet, 只拉剩余"^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8933264Z ^[[36;1m  fi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8933463Z ^[[36;1m^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8933667Z ^[[36;1m  if [ -n "$FETCH_LIMIT" ]; then^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8934192Z ^[[36;1m    python fetch_ticks.py --date "$DATE" --out out --source "$FETCH_SOURCE" \^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8934655Z ^[[36;1m                          --limit "$FETCH_LIMIT" --max-minutes 240^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8934952Z ^[[36;1m  else^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8935254Z ^[[36;1m    python fetch_ticks.py --date "$DATE" --out out --source "$FETCH_SOURCE" \^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8935626Z ^[[36;1m                          --max-minutes 240^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8935905Z ^[[36;1m  fi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8936106Z ^[[36;1mfi^[[0m
+fetch	Fetch ticks	2026-12-21T03:41:13.8970955Z shell: /usr/bin/bash -e {0}
+fetch	Fetch ticks	2026-12-21T03:41:13.8971208Z env:
+fetch	Fetch ticks	2026-12-21T03:41:13.8971473Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Fetch ticks	2026-12-21T03:41:13.8971858Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+fetch	Fetch ticks	2026-12-21T03:41:13.8972243Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Fetch ticks	2026-12-21T03:41:13.8972585Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Fetch ticks	2026-12-21T03:41:13.8972921Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+fetch	Fetch ticks	2026-12-21T03:41:13.8973273Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+fetch	Fetch ticks	2026-12-21T03:41:13.8976047Z   GH_TOKEN: ***
+fetch	Fetch ticks	2026-12-21T03:41:13.8976277Z   FETCH_DATE: 2026-12-18
+fetch	Fetch ticks	2026-12-21T03:41:13.8976508Z   FETCH_LIMIT: 20
+fetch	Fetch ticks	2026-12-21T03:41:13.8976715Z   FETCH_SOURCE: tdx
+fetch	Fetch ticks	2026-12-21T03:41:13.8976942Z ##[endgroup]
+fetch	Fetch ticks	2026-12-21T03:41:13.9053940Z DATE=2026-12-18 SOURCE=tdx
+fetch	Fetch ticks	2026-12-21T03:41:14.0685322Z [CLOUD-FETCH] 数据源=通达信 TDX (TCP, 不封 IP), workers=1, pace=0.1s
+fetch	Fetch ticks	2026-12-21T03:41:14.0718027Z [CLOUD-FETCH] 2026-12-18: 20 只 × 1 线程 → out/ticks/2026-12-18
+fetch	Fetch ticks	2026-12-21T03:41:14.0718793Z [CLOUD-FETCH] round 1: 待拉 20 (已落盘跳过 0)
+fetch	Fetch ticks	2026-12-21T03:41:14.2624888Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.2625968Z 2026-12-21 03:41:14,262 - mootdx - WARNING - 未找到配置文件 /home/runner/.mootdx/config.json, 正在生成配置文件.
+fetch	Fetch ticks	2026-12-21T03:41:14.2626957Z 2026-12-21 03:41:14,262 - mootdx - INFO - [-] 选择最快的服务器...
+fetch	Fetch ticks	2026-12-21T03:41:14.2627738Z 2026-12-21 03:41:14,262 - mootdx - ERROR - 请手动运行`python -m mootdx bestip`
+fetch	Fetch ticks	2026-12-21T03:41:14.2634762Z [CLOUD-FETCH] TDX 000001 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:14.2635399Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.2636040Z [CLOUD-FETCH] ERR 000001: TDX 000001 fetch failed: TDX 000001 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:41:14.3865797Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.3867215Z [CLOUD-FETCH] TDX 000002 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:14.5031265Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.5033932Z [CLOUD-FETCH] ERR 000002: TDX 000002 fetch failed: TDX 000002 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:41:14.6443743Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.6444711Z [CLOUD-FETCH] TDX 000003 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:14.7700918Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.7703185Z [CLOUD-FETCH] ERR 000003: TDX 000003 fetch failed: TDX 000003 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:41:14.8726697Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:14.8727598Z [CLOUD-FETCH] TDX 000004 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:15.0177997Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.0180614Z [CLOUD-FETCH] ERR 000004: TDX 000004 fetch failed: TDX 000004 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:41:15.1559102Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.1559955Z [CLOUD-FETCH] TDX 000005 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:15.2918616Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.2921000Z [CLOUD-FETCH] ERR 000005: TDX 000005 fetch failed: TDX 000005 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:41:15.4057874Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.4058520Z [CLOUD-FETCH] TDX 000006 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:15.5453811Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.6502678Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.6503380Z [CLOUD-FETCH] TDX 000007 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:15.7939074Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.9212510Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:15.9213344Z [CLOUD-FETCH] TDX 000008 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:16.0561506Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.2022323Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.2023245Z [CLOUD-FETCH] TDX 000009 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:16.3163804Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.4283199Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.4284793Z [CLOUD-FETCH] TDX 000010 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:16.5368829Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.6701365Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.6702307Z [CLOUD-FETCH] TDX 000011 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:16.8017320Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.9449593Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:16.9451335Z [CLOUD-FETCH] TDX 000012 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:17.0512874Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.1900780Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.1902197Z [CLOUD-FETCH] TDX 000013 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:17.3055173Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.4217878Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.4218836Z [CLOUD-FETCH] TDX 000014 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:17.5483886Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.6643145Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.6644750Z [CLOUD-FETCH] TDX 000015 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:17.7660668Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.9107759Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:17.9109047Z [CLOUD-FETCH] TDX 000016 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:18.0464276Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.1751214Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.1752635Z [CLOUD-FETCH] TDX 000017 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:18.3076730Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.4335170Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.4336245Z [CLOUD-FETCH] TDX 000018 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:18.5700347Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.6837897Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.6839079Z [CLOUD-FETCH] TDX 000019 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:18.8196598Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.9391505Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:18.9392805Z [CLOUD-FETCH] TDX 000020 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:41:19.0549830Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:41:19.0553389Z [CLOUD-FETCH] netfail=20 aborted=False, 等待 1 分钟后续拉失败部分
+fetch	Fetch ticks	2026-12-21T03:42:19.0557106Z [CLOUD-FETCH] round 2: 待拉 20 (已落盘跳过 0)
+fetch	Fetch ticks	2026-12-21T03:42:19.0558843Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.0563888Z [CLOUD-FETCH] TDX 000001 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:19.1920863Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.1923607Z [CLOUD-FETCH] ERR 000001: TDX 000001 fetch failed: TDX 000001 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:42:19.3318235Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.3319424Z [CLOUD-FETCH] TDX 000002 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:19.4805126Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.4808095Z [CLOUD-FETCH] ERR 000002: TDX 000002 fetch failed: TDX 000002 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:42:19.6009729Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.6010925Z [CLOUD-FETCH] TDX 000003 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:19.7238727Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.7241376Z [CLOUD-FETCH] ERR 000003: TDX 000003 fetch failed: TDX 000003 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:42:19.8360138Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.8361422Z [CLOUD-FETCH] TDX 000004 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:19.9587582Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:19.9590367Z [CLOUD-FETCH] ERR 000004: TDX 000004 fetch failed: TDX 000004 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:42:20.1075610Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.1077313Z [CLOUD-FETCH] TDX 000005 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:20.2299449Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.2302584Z [CLOUD-FETCH] ERR 000005: TDX 000005 fetch failed: TDX 000005 exhausted 1 reconnects: not enough values to unpack (expected 2, got 0)
+fetch	Fetch ticks	2026-12-21T03:42:20.3701134Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.3702446Z [CLOUD-FETCH] TDX 000006 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:20.4966898Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.6097076Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.6098498Z [CLOUD-FETCH] TDX 000007 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:20.7406876Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.8492803Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:20.8493994Z [CLOUD-FETCH] TDX 000008 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:20.9544692Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.0854516Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.0855505Z [CLOUD-FETCH] TDX 000009 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:21.2188747Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.3594589Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.3596158Z [CLOUD-FETCH] TDX 000010 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:21.4970749Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.6215861Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.6217382Z [CLOUD-FETCH] TDX 000011 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:21.7596589Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.9088663Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:21.9090206Z [CLOUD-FETCH] TDX 000012 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:22.0578734Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.1606317Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.1607799Z [CLOUD-FETCH] TDX 000013 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:22.2671570Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.3765398Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.3766507Z [CLOUD-FETCH] TDX 000014 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:22.5150375Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.6640211Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.6641285Z [CLOUD-FETCH] TDX 000015 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:22.8008628Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.9298203Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:22.9299548Z [CLOUD-FETCH] TDX 000016 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:23.0575528Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.1815261Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.1816488Z [CLOUD-FETCH] TDX 000017 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:23.2919116Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.3995349Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.3997252Z [CLOUD-FETCH] TDX 000018 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:23.5078415Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.6254562Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.6255579Z [CLOUD-FETCH] TDX 000019 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:23.7736623Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.8828132Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:23.8829240Z [CLOUD-FETCH] TDX 000020 start=0 fail, reconnect 1/1
+fetch	Fetch ticks	2026-12-21T03:42:24.0265214Z [CLOUD-FETCH] TDX 正在测速选最快服务器 (Azure 约 15-20s, 本地 ~1s)...
+fetch	Fetch ticks	2026-12-21T03:42:24.0269107Z [CLOUD-FETCH] SUMMARY date=2026-12-18 ok=0 rows=0 empty=0 netfail_last_round=20 aborted=False deadline=False files=0
+fetch	Fetch ticks	2026-12-21T03:42:24.0270536Z [CLOUD-FETCH] 无任何成功数据, 退出码 1
+fetch	Fetch ticks	2026-12-21T03:42:24.0942695Z ##[error]Process completed with exit code 1.
+fetch	Post Run actions/checkout@v4	﻿2026-12-21T03:42:24.1070316Z Post job cleanup.
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1804168Z [command]/usr/bin/git version
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1840776Z git version 2.56.1
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1874968Z Temporarily overriding HOME='/home/runner/work/_temp/0a012f91-ab30-4bb4-8360-e65555a80637' before making global git config changes
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1876037Z Adding repository directory to the temporary git global config as a safe directory
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1876942Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tick-fetch/tick-fetch
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1911384Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.1947659Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2223175Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2251302Z http.https://github.com/.extraheader
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2260425Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2292926Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2578052Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+fetch	Post Run actions/checkout@v4	2026-12-21T03:42:24.2623449Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+fetch	Complete job	﻿2026-12-21T03:42:24.3019854Z Cleaning up orphan processes
+fetch	Complete job	2026-12-21T03:42:24.3323904Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
