@@ -440,7 +440,8 @@ def main():
         args.workers = 1
         globals()["PACE_S"] = 0.1
         globals()["PACE_JITTER"] = 0.05
-        globals()["MAX_ROUNDS"] = 5
+        globals()["MAX_ROUNDS"] = 2
+        globals()["ROUND_WAIT_S"] = 60    # TDX 不封 IP, 补拉等 1 分钟足够
         print(f"[CLOUD-FETCH] 数据源=通达信 TDX (TCP, 不封 IP), workers=1, pace=0.1s", flush=True)
     elif args.safe_mode:
         args.workers = 1
