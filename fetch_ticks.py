@@ -32,6 +32,8 @@ from datetime import datetime, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # ====== 东财多 host 轮换 ======
 # 所有 push2 子域在本地均可达, Azure runner 可能封个别节点但不会全封
@@ -72,29 +74,40 @@ _pace_lock = threading.Lock()
 _last_req_ts = [0.0]
 _abort = threading.Event()
 _host_lock = threading.Lock()
-_bad_hosts = set()         # 被封的 host (HTTP 连续失败 ≥3)
+_bad_hosts = set()         # 连续失败 ≥3 次才标记 BAD
+_host_fail_count = {}      # host → 连续失败计数
 _sse_only = [False]        # 所有 host 都 BAD 才设 True
 
 
 def _pick_host():
-    """随机选一个未被标记为 BAD 的 host; 全 BAD 则回退到剩余最少用的"""
+    """随机选一个未被标记为 BAD 的 host"""
     with _host_lock:
         good = [h for h in HOSTS if h not in _bad_hosts]
         if good:
             return random.choice(good)
-        # 全坏了, 强制清理后挑一个 (可能封禁已解除)
-        if len(_bad_hosts) >= len(HOSTS):
-            _bad_hosts.clear()
+        # 全坏了, 强制清理后挑一个 (封禁可能已解除)
+        _bad_hosts.clear()
+        _host_fail_count.clear()
         return random.choice(HOSTS)
 
 
-def _mark_host_bad(host):
-    """host HTTP 连续失败 → 标记 BAD, 触发轮换"""
+def _record_host_result(host, success):
+    """host 成功时清零计数 + 清 BAD, 失败时累计; 连续 ≥3 次失败才标记 BAD"""
     with _host_lock:
-        _bad_hosts.add(host)
-        if len(_bad_hosts) >= len(HOSTS):
-            _sse_only[0] = True
-            print(f"[CLOUD-FETCH] 所有 {len(HOSTS)} 个 HTTP host 都被封 → 切换 SSE-only", flush=True)
+        if success:
+            _host_fail_count[host] = 0
+            if host in _bad_hosts:
+                _bad_hosts.discard(host)
+            return
+        cnt = _host_fail_count.get(host, 0) + 1
+        _host_fail_count[host] = cnt
+        if cnt >= 3 and host not in _bad_hosts:
+            _bad_hosts.add(host)
+            print(f"[CLOUD-FETCH] host {host} 连续失败 {cnt} 次 → 标记 BAD "
+                  f"(BAD 数 {len(_bad_hosts)}/{len(HOSTS)})", flush=True)
+            if len(_bad_hosts) >= len(HOSTS):
+                _sse_only[0] = True
+                print(f"[CLOUD-FETCH] 所有 {len(HOSTS)} 个 HTTP host 都被封 → 切换 SSE-only", flush=True)
 
 
 def _pick_ua():
@@ -155,11 +168,17 @@ def _query_url(host, path, secid):
 
 
 def fetch_via_http(code):
-    """details/get 多 host 轮换: 失败自动切下一个 host, 全 host 都挂才抛异常"""
+    """details/get 多 host 轮换: 每次新连接(禁 keep-alive) + 连接失败重试"""
     secid = secid_of(code)
     last_err = None
     tried_hosts = []
-    for attempt in range(len(HOSTS)):
+    # 每次调用新建 session, 禁 keep-alive, 连 1 次重试 2 次 (对付东财随机断连接)
+    session = requests.Session()
+    adapter = HTTPAdapter(pool_connections=1, pool_maxsize=1,
+                          pool_block=False, max_retries=Retry(total=2, backoff_factor=0.5))
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    for _ in range(len(HOSTS)):
         if _abort.is_set():
             raise RuntimeError("aborted (circuit breaker)")
         host = _pick_host()
@@ -171,18 +190,18 @@ def fetch_via_http(code):
         try:
             url = _query_url(host, "/api/qt/stock/details/get", secid)
             headers = {"User-Agent": ua, "Referer": host + "/", "Accept": "application/json",
-                       "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
-            r = requests.get(url, headers=headers, timeout=15)
+                       "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                       "Connection": "close"}   # 关键: 禁 keep-alive, 每次新连接
+            r = session.get(url, headers=headers, timeout=15)
             if r.status_code != 200:
                 raise RuntimeError(f"HTTP {r.status_code}")
             j = r.json()
             details = (j.get("data") or {}).get("details") or []
+            _record_host_result(host, success=True)
             return _filter_fills(details, secid.split(".")[0])
         except Exception as e:
             last_err = e
-            _mark_host_bad(host)
-            if len(tried_hosts) >= len(HOSTS):
-                break
+            _record_host_result(host, success=False)
             time.sleep(random.uniform(0.3, 1.0))
     raise last_err
 
@@ -311,7 +330,19 @@ def main():
     ap.add_argument("--workers", type=int, default=WORKERS)
     ap.add_argument("--max-minutes", type=int, default=150,
                     help="全局时间上限: 到点停止抓取, 已拉部分照常上传 (防节点故障空转数小时)")
+    ap.add_argument("--safe-mode", action="store_true",
+                    help="极保守模式 (本地补拉用): 单线程 + 1s/请求 + 每 500 只休息 2min, "
+                         "避免触发东财 IP 临时封禁")
     args = ap.parse_args()
+
+    # ====== safe-mode 覆盖所有参数 ======
+    if args.safe_mode:
+        args.workers = 1
+        globals()["PACE_S"] = 1.0       # 每请求 1 秒
+        globals()["PACE_JITTER"] = 0.3
+        globals()["MAX_ROUNDS"] = 5      # 多几轮补拉
+        print("[SAFE-MODE] 极保守模式启用: workers=1, pace=1.0s, 每 500 只休息 2min", flush=True)
+
     datetime.strptime(args.date, "%Y-%m-%d")  # 校验
     t_start = time.time()
 
@@ -376,6 +407,9 @@ def main():
                 if done % 500 == 0:
                     print(f"[CLOUD-FETCH] progress {done}/{len(todo)} "
                           f"ok={grand['ok']} rows={grand['rows']:,}", flush=True)
+                    if args.safe_mode:
+                        print(f"[SAFE-MODE] 已完成 {done} 只, 休息 2 分钟让东财限流冷却...", flush=True)
+                        time.sleep(120)
         if deadline_reached:
             break
         if not netfail and not aborted:
