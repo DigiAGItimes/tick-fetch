@@ -174,7 +174,7 @@ def ensure_release(tag, title):
             log(f"  release create 失败: {r.stderr.strip()[:200]}")
 
 
-def upload_day(tag, dstr_dash):
+def upload_day(tag, ym, dstr_dash):
     """打包单日并上传 asset; 返回 True=成功"""
     tar_name = f"hist-{dstr_dash}.tar.gz"
     tar_path = f"out/{tar_name}"
@@ -183,6 +183,9 @@ def upload_day(tag, dstr_dash):
         log(f"  tar 失败 {dstr_dash}")
         return False
     r = gh("release", "upload", tag, tar_path, "--clobber")
+    if r.returncode != 0 and "not found" in (r.stderr or "").lower():
+        ensure_release(tag, f"历史分笔 {ym} (TDX)")   # 防御: Release 缺失自动补建
+        r = gh("release", "upload", tag, tar_path, "--clobber")
     os.remove(tar_path)
     # 删除已上传日的 parquet 目录 (runner 磁盘保护)
     shutil.rmtree(os.path.join(TICKS, dstr_dash), ignore_errors=True)
@@ -319,6 +322,7 @@ def main():
                 f"待拉 {len(missing)}, 月包={'有' if bundle_done else '无'}")
             if bundle_done:
                 continue
+            ensure_release(tag, f"历史分笔 {ym} (TDX)")
             if not missing and not bundle_done:
                 # 日都在但月包没打 (上棒在打包前断了)
                 if build_month_bundle(tag, ym, trading, assets):
@@ -336,7 +340,7 @@ def main():
                     resume_month = ym
                     break
                 ok, empty, fail = fetch_day(codes, d)
-                if not upload_day(tag, d):
+                if not upload_day(tag, ym, d):
                     done_all = False
                     resume_month = ym
                     break
