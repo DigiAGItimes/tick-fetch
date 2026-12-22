@@ -47,7 +47,16 @@ jobs:
           FETCH_LIMIT: ${{ inputs.limit }}
           FETCH_SOURCE: tdx
         run: |
-          DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+          # 防调度延迟: GitHub cron 可能延迟数小时 (实测延迟到次日凌晨北京),
+          # 此时"今天"还没收盘/不是交易日 => 回退用昨天, 避免拉未来日期空跑
+          HH=$(TZ=Asia/Shanghai date +%H)
+          if [ "$HH" -lt 17 ]; then
+            DATE=$(TZ=Asia/Shanghai date -d yesterday +%F)
+            echo "[guard] 北京时间 ${HH} 点 (<17), 调度延迟, 改用昨天 $DATE"
+          else
+            DATE="${FETCH_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+          fi
+          if [ -n "${{ inputs.date }}" ]; then DATE="${{ inputs.date }}"; fi
           echo "DATE=$DATE" | tee -a "$GITHUB_ENV"
           echo "SOURCE=$FETCH_SOURCE" | tee -a "$GITHUB_ENV"
 
