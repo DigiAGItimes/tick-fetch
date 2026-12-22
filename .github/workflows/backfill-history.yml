@@ -1,0 +1,50 @@
+name: backfill-history
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_month:
+        description: '起始月份 YYYY-MM'
+        required: true
+      end_month:
+        description: '结束月份 YYYY-MM'
+        required: true
+      hop:
+        description: '链式跳数 (自动递增, 防无限循环)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write    # 创建/上传 Release
+  actions: write     # gh workflow run 链式触发下一棒
+
+concurrency:
+  group: backfill-history
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: |
+          pip install -q requests pyarrow mootdx
+          # mootdx 预飞: 生成 ~/.mootdx/config.json (同 daily-tick-fetch 的修复)
+          python -c "from mootdx.quotes import Quotes; c=Quotes.factory(market='std'); print('mootdx OK')" || echo "mootdx preflight done"
+
+      - name: Backfill history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python backfill_history.py \
+            --start-month "${{ inputs.start_month }}" \
+            --end-month "${{ inputs.end_month }}" \
+            --hop "${{ inputs.hop }}" \
+            --workers 4
