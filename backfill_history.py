@@ -196,16 +196,22 @@ def upload_day(tag, ym, dstr_dash):
 
 
 def build_month_bundle(tag, ym, trading_days, have_assets):
-    """月内全部日完成后: 下载齐所有日 tar → 解压 → 打月包上传 → 删每日 asset"""
+    """月内全部日完成后: 从 release 下载全部日 tar → 解压 → 打月包上传
+
+    无状态设计: 每日 parquet 上传后已从本地删除, 所以必须从 release
+    下载该月全部日 asset (而不是只下载'缺的'), 否则解压出来是空目录。
+    """
     dl_dir = os.path.join(OUT, "bundle_dl")
+    shutil.rmtree(dl_dir, ignore_errors=True)
     os.makedirs(dl_dir, exist_ok=True)
-    missing = [d for d in trading_days if f"hist-{d}.tar.gz" not in have_assets]
-    for d in missing:
-        # 理论上不会发生 (fetch_day 后都有), 保险起见从 release 拉
-        r = gh("release", "download", tag, "-p", f"hist-{d}.tar.gz", "-D", dl_dir)
-        if r.returncode != 0:
-            log(f"  月包缺日且下载失败: {d}")
-            return False
+    r = gh("release", "download", tag, "-p", f"hist-{ym}-*.tar.gz", "-D", dl_dir)
+    if r.returncode != 0:
+        log(f"  月包日 tar 下载失败: {r.stderr.strip()[:200]}")
+        return False
+    n_dl = len([f for f in os.listdir(dl_dir) if f.endswith(".tar.gz")])
+    if n_dl < len(trading_days):
+        log(f"  月包不齐: 日 tar 仅 {n_dl} 个, 期望 {len(trading_days)} 个")
+        return False
     # 解压全部日到临时目录
     ext_dir = os.path.join(OUT, "bundle_ext")
     shutil.rmtree(ext_dir, ignore_errors=True)
@@ -304,8 +310,10 @@ def main():
 
     done_all = True
     resume_month = None
+    cur_month = months[0]
     try:
         for ym in months:
+            cur_month = ym
             if time.time() - T0 > DEADLINE_MIN * 60:
                 log(f"到达内部截止 {DEADLINE_MIN}min, 本月剩余下棒继续")
                 done_all = False
@@ -358,6 +366,12 @@ def main():
                     break
             if not done_all:
                 break
+    except Exception as e:
+        # 意外异常 (如 tar/网络崩溃) 也必须接棒, 否则整条回补链断掉
+        import traceback
+        log(f"意外异常: {e}\n{traceback.format_exc()}")
+        done_all = False
+        resume_month = cur_month
     finally:
         if not done_all and resume_month:
             chain(resume_month, _args.end_month, _args.hop)
