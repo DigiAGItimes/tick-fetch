@@ -237,19 +237,32 @@ def build_month_bundle(tag, ym, trading_days, have_assets):
 
 
 def delete_day_assets(tag, ym):
-    """删除月内每日 asset (月包成品已上传)"""
-    assets = release_assets(tag) or {}
+    """删除月内每日 asset (月包成品已上传)
+
+    注意: gh release view --json assets 的 id 字段是 GraphQL RA_ 字符串,
+    REST DELETE 需要数字 id (在 apiUrl 里), 用错会全部 404 静默失败。
+    """
     import json
     r = gh("release", "view", tag, "--json", "assets")
     try:
         items = json.loads(r.stdout).get("assets") or []
     except Exception:
         items = []
+    n_ok = n_fail = 0
     for a in items:
         name = a["name"]
         if name.startswith(f"hist-{ym}-") and name != f"hist-{ym}.tar.gz":
-            gh("api", "--method", "DELETE",
-               f"/repos/{os.environ['GITHUB_REPOSITORY']}/releases/assets/{a['id']}")
+            url = a.get("apiUrl")
+            if not url:
+                n_fail += 1
+                continue
+            rr = gh("api", "--method", "DELETE", url)
+            if rr.returncode == 0:
+                n_ok += 1
+            else:
+                n_fail += 1
+                log(f"  删除 asset 失败 {name}: {rr.stderr.strip()[:120]}")
+    log(f"  月内清理日 asset: 成功 {n_ok}" + (f", 失败 {n_fail}" if n_fail else ""))
 
 
 def next_month(ym):
